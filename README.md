@@ -9,6 +9,14 @@ npm install
 npm run dev
 ```
 
+## 部署到 GitHub Pages
+
+已内置工作流 `.github/workflows/deploy.yml`：推送到 `main` 分支（或在 Actions 页手动运行）即自动构建并发布。
+
+首次使用需在仓库 **Settings → Pages → Build and deployment** 中将 Source 选为 **GitHub Actions**。
+
+工作流会自动处理项目站子路径：按仓库名注入 Vite `base`（用户/组织站仓库 `*.github.io` 则为根路径），并生成 `404.html` 回退页，保证课程深链接可直接访问。
+
 ## 添加一门课
 
 在 `content/courses/<course-id>/` 下准备：

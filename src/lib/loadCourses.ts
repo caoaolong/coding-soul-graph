@@ -23,6 +23,13 @@ function courseIdFromPath(path: string): string | null {
   return match?.[1] ?? null
 }
 
+function resolvePublicPath(path: string): string {
+  if (!path.startsWith('/')) return path
+  // public 资源在子路径部署时也要带上 base 前缀，如 /covers/x.svg → /<仓库名>/covers/x.svg
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+  return `${base}${path}`
+}
+
 function buildLessons(courseId: string): Record<string, string> {
   const lessons: Record<string, string> = {}
 
@@ -54,6 +61,7 @@ function loadAllCourses(): Course[] {
     courses.push({
       ...mod.default,
       id,
+      cover: resolvePublicPath(mod.default.cover),
       graph: graphEntry[1].default,
       lessons: buildLessons(id),
     })

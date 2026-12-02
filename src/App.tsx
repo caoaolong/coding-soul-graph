@@ -4,9 +4,12 @@ import { CoursePage } from './pages/CoursePage'
 import { HomePage } from './pages/HomePage'
 
 export default function App() {
+  // 子路径部署（如 GitHub Pages 的 /<仓库名>/）时，路由需带上 Vite 的 base 前缀
+  const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/'
+
   return (
     <PreferencesProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={basename}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/courses/:courseId" element={<CoursePage />} />
