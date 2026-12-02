@@ -15,7 +15,7 @@ npm run dev
 
 首次使用需在仓库 **Settings → Pages → Build and deployment** 中将 Source 选为 **GitHub Actions**。
 
-工作流会自动处理项目站子路径：按仓库名注入 Vite `base`（用户/组织站仓库 `*.github.io` 则为根路径），并生成 `404.html` 回退页，保证课程深链接可直接访问。
+工作流会自动处理基础路径：已绑定自定义域名（存在 `public/CNAME`，当前为 `csg.codingsoul.space`）或用户/组织站仓库（`*.github.io`）时用根路径，其余项目站按仓库名注入 `/<仓库名>/` 作为 Vite `base`；并生成 `404.html` 回退页，保证课程深链接可直接访问。更换或取消自定义域名时，同步修改或删除 `public/CNAME` 即可。
 
 ## 添加一门课
 
