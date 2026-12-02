@@ -1,30 +1,43 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import ForceGraph2D, {
-  type ForceGraphMethods,
-  type LinkObject,
-  type NodeObject,
-} from 'react-force-graph-2d'
-import type { CourseGraph, GraphLink, GraphNode } from '../types/course'
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react'
+import {
+  Handle,
+  Position,
+  ReactFlow,
+  ReactFlowProvider,
+  useEdgesState,
+  useNodesState,
+  useReactFlow,
+  type Edge,
+  type Node,
+  type NodeProps,
+} from '@xyflow/react'
+import '@xyflow/react/dist/style.css'
+import type { CourseGraph } from '../types/course'
+import { fallbackPosition, hasPosition } from '../lib/graphLayout'
 import { usePreferences, type ResolvedTheme } from '../lib/PreferencesContext'
-
-type GraphNodeObj = NodeObject & GraphNode
-type GraphLinkObj = LinkObject & Omit<GraphLink, 'source' | 'target'>
 
 interface KnowledgeGraphProps {
   graph: CourseGraph
   selectedId: string | null
   onSelect: (nodeId: string | null) => void
+  /** 仅编辑模式可拖动节点；普通浏览时节点固定 */
+  editable?: boolean
+  onNodeMove?: (nodeId: string, x: number, y: number) => void
 }
 
-function linkEndpointId(
-  endpoint: string | number | NodeObject | undefined | null,
-): string {
-  if (endpoint == null) return ''
-  if (typeof endpoint === 'object') {
-    return String(endpoint.id ?? '')
-  }
-  return String(endpoint)
+interface CourseNodeData extends Record<string, unknown> {
+  label: string
+  /** 节点直径（世界坐标，随连线数增大） */
+  diameter: number
+  fill: string
+  ring: boolean
+  ringColor: string
+  labelColor: string
+  dimmed: boolean
 }
+
+type CourseNodeType = Node<CourseNodeData, 'course'>
+type CourseEdgeType = Edge
 
 const graphPalettes: Record<
   ResolvedTheme,
@@ -64,20 +77,37 @@ const graphPalettes: Record<
   },
 }
 
-export function KnowledgeGraph({ graph, selectedId, onSelect }: KnowledgeGraphProps) {
+/** 自定义节点：圆形（大小随连线数）+ 下方文字标签；锚点放在圆心，连线从圆心进出被圆盖住 */
+const CourseNode = memo(function CourseNode({ data }: NodeProps<CourseNodeType>) {
+  return (
+    <div
+      className="graph-node"
+      role="button"
+      aria-label={data.label}
+      style={{ width: data.diameter, height: data.diameter, opacity: data.dimmed ? 0.55 : 1 }}
+    >
+      <Handle type="target" position={Position.Top} className="graph-node-handle" />
+      <div
+        className="graph-node-circle"
+        style={{
+          background: data.fill,
+          boxShadow: data.ring ? `0 0 0 2px ${data.ringColor}` : undefined,
+        }}
+      />
+      <div className="graph-node-label" style={{ color: data.labelColor }}>
+        {data.label}
+      </div>
+      <Handle type="source" position={Position.Bottom} className="graph-node-handle" />
+    </div>
+  )
+})
+
+const nodeTypes = { course: CourseNode }
+
+function KnowledgeGraphInner({ graph, selectedId, onSelect, editable = false, onNodeMove }: KnowledgeGraphProps) {
   const { resolvedTheme } = usePreferences()
   const palette = graphPalettes[resolvedTheme]
-  const containerRef = useRef<HTMLDivElement>(null)
-  const graphRef = useRef<ForceGraphMethods<GraphNodeObj, GraphLinkObj> | undefined>(undefined)
-  const [size, setSize] = useState({ width: 800, height: 560 })
-
-  const data = useMemo(
-    () => ({
-      nodes: graph.nodes.map((node) => ({ ...node })),
-      links: graph.links.map((link) => ({ ...link })),
-    }),
-    [graph],
-  )
+  const { fitView } = useReactFlow()
 
   const neighborIds = useMemo(() => {
     const set = new Set<string>()
@@ -91,111 +121,139 @@ export function KnowledgeGraph({ graph, selectedId, onSelect }: KnowledgeGraphPr
     return set
   }, [graph.links, selectedId])
 
-  useEffect(() => {
-    const el = containerRef.current
-    if (!el) return
-
-    const update = () => {
-      const rect = el.getBoundingClientRect()
-      setSize({
-        width: Math.max(320, Math.floor(rect.width)),
-        height: Math.max(360, Math.floor(rect.height)),
-      })
+  // 节点度数：与之相连的边数（无向计数），用于按连接数决定节点大小
+  const degreeMap = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const node of graph.nodes) map.set(node.id, 0)
+    for (const link of graph.links) {
+      if (link.source === link.target) continue
+      map.set(link.source, (map.get(link.source) ?? 0) + 1)
+      map.set(link.target, (map.get(link.target) ?? 0) + 1)
     }
+    return map
+  }, [graph.links, graph.nodes])
 
-    update()
-    const observer = new ResizeObserver(update)
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
-
-  useEffect(() => {
-    const fg = graphRef.current
-    if (!fg) return
-    fg.d3Force('charge')?.strength(-280)
-    fg.d3Force('link')?.distance(90)
-  }, [data])
-
-  const paintNode = useCallback(
-    (node: GraphNodeObj, ctx: CanvasRenderingContext2D, globalScale: number) => {
-      const id = String(node.id)
-      const label = node.label || id
-      const isActive = !selectedId || neighborIds.has(id)
-      const isSelected = selectedId === id
-      const fontSize = Math.max(12 / globalScale, 3.2)
-      const radius = isSelected ? 14 : 12
-
-      ctx.beginPath()
-      ctx.arc(node.x ?? 0, node.y ?? 0, radius, 0, 2 * Math.PI)
-      ctx.fillStyle = isSelected
-        ? palette.nodeSelected
-        : isActive
-          ? palette.nodeActive
-          : palette.nodeInactive
-      ctx.fill()
-
-      if (isSelected) {
-        ctx.strokeStyle = palette.nodeRing
-        ctx.lineWidth = 2.5 / globalScale
-        ctx.stroke()
-      }
-
-      ctx.font = `${isSelected ? 600 : 500} ${fontSize}px Outfit, sans-serif`
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'top'
-      ctx.fillStyle = isActive ? palette.labelActive : palette.labelInactive
-      ctx.fillText(label, node.x ?? 0, (node.y ?? 0) + radius + 4)
+  // 连线越多节点越大；线性缩放保证差异一眼可见，对极端枢纽封顶，选中时再略放大
+  const nodeRadius = useCallback(
+    (id: string, isSelected: boolean) => {
+      const degree = degreeMap.get(id) ?? 0
+      const base = 8 + Math.min(degree, 10) * 2
+      return isSelected ? base + 2 : base
     },
-    [neighborIds, palette, selectedId],
+    [degreeMap],
   )
 
+  const buildNodes = useCallback((): CourseNodeType[] => {
+    return graph.nodes.map((node, index) => {
+      const isSelected = selectedId === node.id
+      const radius = nodeRadius(node.id, isSelected)
+      const center = hasPosition(node)
+        ? { x: node.x!, y: node.y! }
+        : fallbackPosition(index, graph.nodes.length)
+      const isActive = !selectedId || neighborIds.has(node.id)
+      return {
+        id: node.id,
+        type: 'course',
+        // React Flow 的 position 是节点左上角，我们保存的是圆心坐标，这里做换算
+        position: { x: center.x - radius, y: center.y - radius },
+        // 显式给宽高，适配视野时不必等 DOM 测量完成
+        width: radius * 2,
+        height: radius * 2,
+        draggable: editable,
+        selectable: false,
+        data: {
+          label: node.label || node.id,
+          diameter: radius * 2,
+          fill: isSelected ? palette.nodeSelected : isActive ? palette.nodeActive : palette.nodeInactive,
+          ring: isSelected,
+          ringColor: palette.nodeRing,
+          labelColor: isActive ? palette.labelActive : palette.labelInactive,
+          dimmed: !isActive,
+        },
+      }
+    })
+  }, [editable, graph.nodes, neighborIds, nodeRadius, palette, selectedId])
+
+  const buildEdges = useCallback((): CourseEdgeType[] => {
+    return graph.links.map((link, index) => {
+      const active =
+        !selectedId ||
+        (link.source === selectedId && neighborIds.has(link.target)) ||
+        (link.target === selectedId && neighborIds.has(link.source))
+      return {
+        id: `${link.source}->${link.target}-${index}`,
+        source: link.source,
+        target: link.target,
+        type: 'straight',
+        style: {
+          stroke: !selectedId ? palette.linkDefault : active ? palette.linkActive : palette.linkInactive,
+          strokeWidth: !selectedId ? 1 : active ? 1.6 : 0.6,
+        },
+      }
+    })
+  }, [graph.links, neighborIds, palette, selectedId])
+
+  const [nodes, setNodes, onNodesChange] = useNodesState<CourseNodeType>([])
+  const [edges, setEdges, onEdgesChange] = useEdgesState<CourseEdgeType>([])
+
+  // 图谱、选中态或主题变化时同步节点与边；拖动过程中父级数据不变，不会触发重建
+  useEffect(() => {
+    setNodes(buildNodes())
+  }, [buildNodes, setNodes])
+
+  useEffect(() => {
+    setEdges(buildEdges())
+  }, [buildEdges, setEdges])
+
+  // 只在节点集合（课程）变化时适配一次视野，编辑拖动保存坐标后不重新适配，避免画面跳动
+  const fittedSignatureRef = useRef('')
+  useEffect(() => {
+    const signature = graph.nodes.map((node) => node.id).join('|')
+    if (!signature || signature === fittedSignatureRef.current) return
+    fittedSignatureRef.current = signature
+    const timer = window.setTimeout(() => {
+      // 本版本数字留白按像素算，必须用百分比字符串；底部多留给节点下方的文字标签
+      void fitView({ padding: { top: '5%', right: '5%', bottom: '12%', left: '5%' }, duration: 400 })
+    }, 60)
+    return () => window.clearTimeout(timer)
+  }, [fitView, graph.nodes])
+
   return (
-    <div ref={containerRef} className="graph-canvas">
-      <ForceGraph2D
-        ref={graphRef}
-        width={size.width}
-        height={size.height}
-        graphData={data}
-        backgroundColor="rgba(0,0,0,0)"
-        nodeId="id"
-        linkSource="source"
-        linkTarget="target"
-        nodeCanvasObject={paintNode}
-        nodePointerAreaPaint={(node, color, ctx) => {
-          ctx.beginPath()
-          ctx.arc(node.x ?? 0, node.y ?? 0, 22, 0, 2 * Math.PI)
-          ctx.fillStyle = color
-          ctx.fill()
+    <div className="graph-canvas">
+      <ReactFlow
+        nodes={nodes}
+        edges={edges}
+        onNodesChange={onNodesChange}
+        onEdgesChange={onEdgesChange}
+        nodeTypes={nodeTypes}
+        nodesDraggable={editable}
+        nodesConnectable={false}
+        elementsSelectable={false}
+        panOnDrag
+        zoomOnScroll
+        zoomOnPinch
+        preventScrolling
+        minZoom={0.1}
+        maxZoom={3}
+        fitView
+        fitViewOptions={{ padding: { top: '5%', right: '5%', bottom: '12%', left: '5%' } }}
+        deleteKeyCode={null}
+        onNodeClick={(_, node) => onSelect(selectedId === node.id ? null : node.id)}
+        onPaneClick={() => onSelect(null)}
+        onNodeDragStop={(_, node) => {
+          // 松手时把左上角坐标换算回圆心坐标再提交草稿
+          const radius = (node.data?.diameter ?? 16) / 2
+          onNodeMove?.(node.id, Math.round(node.position.x + radius), Math.round(node.position.y + radius))
         }}
-        linkHoverPrecision={8}
-        enableNodeDrag
-        enableZoomInteraction
-        enablePanInteraction
-        linkColor={(link) => {
-          if (!selectedId) return palette.linkDefault
-          const source = linkEndpointId(link.source)
-          const target = linkEndpointId(link.target)
-          const active =
-            (source === selectedId && neighborIds.has(target)) ||
-            (target === selectedId && neighborIds.has(source))
-          return active ? palette.linkActive : palette.linkInactive
-        }}
-        linkWidth={(link) => {
-          if (!selectedId) return 1.2
-          const source = linkEndpointId(link.source)
-          const target = linkEndpointId(link.target)
-          const active =
-            (source === selectedId && neighborIds.has(target)) ||
-            (target === selectedId && neighborIds.has(source))
-          return active ? 2.4 : 0.6
-        }}
-        onNodeClick={(node) => {
-          const id = String(node.id)
-          onSelect(selectedId === id ? null : id)
-        }}
-        onBackgroundClick={() => onSelect(null)}
-        cooldownTicks={80}
       />
     </div>
+  )
+}
+
+export function KnowledgeGraph(props: KnowledgeGraphProps) {
+  return (
+    <ReactFlowProvider>
+      <KnowledgeGraphInner {...props} />
+    </ReactFlowProvider>
   )
 }

@@ -1,6 +1,6 @@
 # Soul Graph
 
-多课程知识图谱教学站：首页课程画廊 → 进入课程后浏览力导向知识图谱，点击节点高亮一跳邻居，并在右侧打开对应 Markdown 课件。
+多课程知识图谱教学站：首页课程画廊 → 进入课程后浏览知识图谱（节点位置手动布局，不自动排版），点击节点高亮一跳邻居，并在右侧打开对应 Markdown 课件。
 
 ## 本地运行
 
@@ -64,9 +64,17 @@ lessons/*.md       # 课件，文件名对应节点的 lesson 字段
 
 选择会保存在浏览器 `localStorage`（`soul-graph:theme`、`soul-graph:locale`），刷新后保持。语言切换仅作用于界面文案；课程标题、节点名与 Markdown 课件保持内容原文。如需新增界面语言，在 `src/i18n/translations.ts` 补一份字典即可。
 
+## 编辑模式（仅本地）
+
+本地 `npm run dev` 打开课程页时，右上角会出现「编辑模式」开关。打开后可改节点名称、课件文件名与 Markdown 正文，并新增/删除节点与连线；点「保存课件」/「保存图谱」会直接写回 `content/courses/<课程>/` 下的文件，之后照常提交推送即可发布。
+
+图谱不使用自动布局：节点坐标保存在 `graph.json` 各节点的 `x`/`y` 里，在编辑模式下直接拖动节点摆放，点「保存图谱」写回。还没有坐标的节点会先按固定网格摆出（图面静止），拖好保存后即固定；普通浏览时节点不可拖动。
+
+编辑写文件接口只存在于开发服务器（`vite.config.ts` 的 `configureServer`，仅限本机回环地址访问），生产构建会把编辑代码整体剔除，因此发布到线上的站点没有编辑入口、也没有写入能力。
+
 ## 技术栈
 
 - React + Vite + TypeScript
 - React Router
-- react-force-graph-2d
+- React Flow（@xyflow/react，DOM 渲染图谱）
 - react-markdown + remark-gfm

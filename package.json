@@ -10,9 +10,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@xyflow/react": "^13.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-force-graph-2d": "^1.29.3",
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.18.7",
     "remark-gfm": "^4.0.1"

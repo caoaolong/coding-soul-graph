@@ -1,0 +1,6 @@
+{
+  "id": "csos",
+  "title": "手写 x64 多核操作系统",
+  "summary": "从 UEFI 引导到内核、内存、调度、文件系统与图形用户态，沿 CSOS 源码走完一个 OS 的启动与运行。",
+  "cover": "/covers/csos.svg"
+}

@@ -1,5 +1,7 @@
+import { mkdir, stat, writeFile } from 'node:fs/promises'
+import path from 'node:path'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 
 // GitHub Pages 项目站部署在 /<仓库名>/ 子路径下，由工作流通过 BASE_PATH 注入；本地与自定义域名保持 /
 function normalizeBase(base: string | undefined): string {
@@ -7,8 +9,132 @@ function normalizeBase(base: string | undefined): string {
   return `/${base.replace(/^\/+|\/+$/g, '')}/`
 }
 
+const SLUG_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-_]*$/
+
+interface IncomingGraphNode {
+  id?: unknown
+  label?: unknown
+  lesson?: unknown
+  group?: unknown
+  x?: unknown
+  y?: unknown
+}
+
+interface IncomingGraphLink {
+  source?: unknown
+  target?: unknown
+  label?: unknown
+}
+
+function isLoopback(req: { socket?: { remoteAddress?: string } }): boolean {
+  const remote = req.socket?.remoteAddress ?? ''
+  return remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1'
+}
+
+async function readJsonBody(req: AsyncIterable<Buffer>): Promise<unknown> {
+  const chunks: Buffer[] = []
+  let size = 0
+  for await (const chunk of req) {
+    size += chunk.length
+    if (size > 2 * 1024 * 1024) throw new Error('请求体过大')
+    chunks.push(chunk)
+  }
+  return JSON.parse(Buffer.concat(chunks).toString('utf-8'))
+}
+
+function sendJson(res: { statusCode?: number; setHeader?: (k: string, v: string) => void; end: (s: string) => void }, status: number, data: unknown) {
+  res.statusCode = status
+  res.setHeader?.('Content-Type', 'application/json; charset=utf-8')
+  res.end(JSON.stringify(data))
+}
+
+function validateGraph(data: unknown): { nodes: Array<{ id: string; label: string; lesson?: string; group?: string; x?: number; y?: number }>; links: Array<{ source: string; target: string; label?: string }> } {
+  const graph = data as { nodes?: IncomingGraphNode[]; links?: IncomingGraphLink[] }
+  if (!Array.isArray(graph.nodes) || !Array.isArray(graph.links)) throw new Error('图谱数据格式不正确')
+
+  const ids = new Set<string>()
+  const nodes = graph.nodes.map((node) => {
+    if (typeof node.id !== 'string' || !SLUG_PATTERN.test(node.id)) throw new Error(`节点 id 不合法：${String(node.id)}`)
+    if (ids.has(node.id)) throw new Error(`节点 id 重复：${node.id}`)
+    ids.add(node.id)
+    if (typeof node.label !== 'string' || !node.label.trim()) throw new Error(`节点「${node.id}」缺少名称`)
+    if (node.lesson !== undefined && (typeof node.lesson !== 'string' || !SLUG_PATTERN.test(node.lesson))) {
+      throw new Error(`节点「${node.id}」的课件名不合法`)
+    }
+    return {
+      id: node.id,
+      label: node.label.trim(),
+      ...(typeof node.lesson === 'string' ? { lesson: node.lesson } : {}),
+      ...(typeof node.group === 'string' ? { group: node.group } : {}),
+      // 手动布局坐标：有限数字才保留并取整，非法值直接丢弃
+      ...(typeof node.x === 'number' && Number.isFinite(node.x) ? { x: Math.round(node.x) } : {}),
+      ...(typeof node.y === 'number' && Number.isFinite(node.y) ? { y: Math.round(node.y) } : {}),
+    }
+  })
+
+  const links = graph.links.map((link) => {
+    if (typeof link.source !== 'string' || typeof link.target !== 'string' || !ids.has(link.source) || !ids.has(link.target)) {
+      throw new Error('连线端点必须是已存在的节点')
+    }
+    return {
+      source: link.source,
+      target: link.target,
+      ...(typeof link.label === 'string' ? { label: link.label } : {}),
+    }
+  })
+
+  return { nodes, links }
+}
+
+/**
+ * 本地编辑接口：仅在 `vite dev` 时由 configureServer 挂载，生产构建/预览不存在这些接口。
+ * 只允许回环地址访问，且只能写 content/courses/<courseId>/ 下的 graph.json 与 lessons/*.md。
+ */
+function courseEditorPlugin(): Plugin {
+  return {
+    name: 'soul-graph-course-editor',
+    configureServer(server) {
+      server.middlewares.use('/__sg', async (req, res) => {
+        try {
+          if (req.method !== 'PUT') return sendJson(res, 405, { error: '仅支持 PUT' })
+          if (!isLoopback(req)) return sendJson(res, 403, { error: '仅允许本机访问编辑接口' })
+
+          const segments = new URL(req.url ?? '/', 'http://localhost').pathname.split('/').filter(Boolean)
+          const [kind, courseId, lessonSlug] = segments
+          if (!courseId || !SLUG_PATTERN.test(courseId)) return sendJson(res, 400, { error: '课程 id 不合法' })
+
+          const courseDir = path.join(process.cwd(), 'content', 'courses', courseId)
+          if (!(await stat(courseDir).catch(() => null))?.isDirectory()) {
+            return sendJson(res, 404, { error: '课程不存在' })
+          }
+
+          if (kind === 'graph' && segments.length === 2) {
+            const graph = validateGraph(await readJsonBody(req))
+            await writeFile(path.join(courseDir, 'graph.json'), `${JSON.stringify(graph, null, 2)}\n`, 'utf-8')
+            return sendJson(res, 200, { ok: true })
+          }
+
+          if (kind === 'lesson' && segments.length === 3) {
+            if (!lessonSlug || !SLUG_PATTERN.test(lessonSlug)) return sendJson(res, 400, { error: '课件名不合法' })
+            const body = (await readJsonBody(req)) as { markdown?: unknown }
+            if (typeof body.markdown !== 'string') return sendJson(res, 400, { error: '课件内容必须是文本' })
+            const lessonsDir = path.join(courseDir, 'lessons')
+            await mkdir(lessonsDir, { recursive: true })
+            await writeFile(path.join(lessonsDir, `${lessonSlug}.md`), body.markdown, 'utf-8')
+            return sendJson(res, 200, { ok: true })
+          }
+
+          return sendJson(res, 404, { error: '接口不存在' })
+        } catch (error) {
+          return sendJson(res, 400, { error: error instanceof Error ? error.message : '保存失败' })
+        }
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   base: normalizeBase(process.env.BASE_PATH),
-  plugins: [react()],
-})
+  plugins: command === 'serve' ? [react(), courseEditorPlugin()] : [react()],
+}))

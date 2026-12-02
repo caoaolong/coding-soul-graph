@@ -220,7 +220,6 @@ html {
 .site-header,
 .home-main,
 .course-toolbar,
-.node-chips,
 .course-stage {
   position: relative;
   z-index: 1;
@@ -274,7 +273,6 @@ html {
 }
 
 .pref-btn:focus-visible,
-.node-chip:focus-visible,
 .ghost-btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -427,50 +425,277 @@ html {
   font-size: 0.92rem;
 }
 
-.node-chips {
+.course-toolbar-right {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  padding: 0 1.5rem 0.85rem;
+  align-items: center;
+  gap: 0.75rem 1rem;
 }
 
-.node-chip {
+.edit-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--chip-bg);
   color: var(--ink-soft);
-  padding: 0.35rem 0.8rem;
+  padding: 0.32rem 0.8rem 0.32rem 0.4rem;
   cursor: pointer;
-  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+  transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
 }
 
-.node-chip:hover {
+.edit-toggle:hover {
   border-color: var(--accent-border);
   color: var(--ink);
 }
 
-.node-chip.is-active {
+.edit-toggle-track {
+  position: relative;
+  width: 2rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  background: var(--line);
+  transition: background 160ms ease;
+}
+
+.edit-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.15rem - 4px);
+  height: calc(1.15rem - 4px);
+  border-radius: 50%;
+  background: var(--panel-strong);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 160ms ease;
+}
+
+.edit-toggle.is-on {
   border-color: transparent;
+  background: var(--accent-hover);
+  color: var(--ink);
+}
+
+.edit-toggle.is-on .edit-toggle-track {
+  background: var(--accent);
+}
+
+.edit-toggle.is-on .edit-toggle-thumb {
+  transform: translateX(0.85rem);
+}
+
+.editor-panel {
+  position: absolute;
+  top: 0;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  width: min(400px, calc(100% - 2rem));
+  padding: 1.1rem 1.1rem 1rem;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+  background: var(--panel-strong);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-strong);
+  overflow-y: auto;
+  animation: panel-in 280ms ease both;
+}
+
+.editor-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.editor-panel-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+}
+
+.editor-dirty {
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--accent-hover);
+  color: var(--accent);
+  padding: 0.2rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.editor-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.editor-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.editor-subtitle {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.editor-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.edit-input,
+.edit-textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.5rem 0.65rem;
+}
+
+.edit-input {
+  flex: 1;
+  min-width: 7rem;
+}
+
+.edit-textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.edit-input:focus,
+.edit-textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.btn-primary {
+  border: 0;
+  border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
+  padding: 0.45rem 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-danger {
+  border: 1px solid rgba(220, 38, 38, 0.45);
+  border-radius: 999px;
+  background: transparent;
+  color: #dc2626;
+  padding: 0.45rem 0.95rem;
+  cursor: pointer;
+}
+
+[data-theme='dark'] .btn-danger {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.5);
+}
+
+.editor-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.editor-links li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.editor-link-main {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--chip-bg);
+  color: var(--ink-soft);
+  padding: 0.3rem 0.7rem;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.editor-link-del {
+  flex-shrink: 0;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.editor-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.editor-status {
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 900px) {
+  .editor-panel {
+    top: auto;
+    right: 1rem;
+    bottom: 1rem;
+    left: 1rem;
+    width: auto;
+    max-height: 62%;
+  }
 }
 
 .course-stage {
-  display: grid;
-  grid-template-columns: 1fr;
-  height: calc(100vh - 9.5rem);
+  position: relative;
+  height: calc(100vh - 6.75rem);
   min-height: 480px;
   padding: 0 1rem 1rem;
-  gap: 0;
-}
-
-.course-page.panel-open .course-stage {
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
-  gap: 1rem;
 }
 
 .graph-pane {
   position: relative;
+  height: 100%;
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -485,26 +710,118 @@ html {
   height: 100%;
 }
 
+/* React Flow 图谱：透明底融入面板，节点为 DOM 元素（静止时零重绘） */
+.graph-canvas .react-flow {
+  background: transparent;
+}
+
+.graph-canvas .react-flow__attribution {
+  background: transparent;
+  color: var(--muted);
+}
+
+.graph-node {
+  position: relative;
+}
+
+.graph-node-circle {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  transition: box-shadow 160ms ease, opacity 160ms ease;
+}
+
+.graph-node-label {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 8px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.graph-canvas .graph-node-handle {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 课件面板浮在图谱上层，不参与布局、不压缩图谱视野 */
 .lesson-panel {
+  position: absolute;
+  top: 0;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 6;
   display: flex;
   flex-direction: column;
+  width: min(430px, calc(100% - 2rem));
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel-strong);
   backdrop-filter: blur(12px);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-strong);
   overflow: hidden;
   animation: panel-in 280ms ease both;
 }
 
 .lesson-panel-toolbar {
   display: flex;
+  flex-shrink: 0;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
   padding: 1.15rem 1.2rem 0.85rem;
   border-bottom: 1px solid var(--line);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.lesson-panel.is-interacting,
+.lesson-panel.is-interacting .lesson-panel-toolbar {
+  cursor: grabbing;
+}
+
+.lesson-resize-handle {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  z-index: 2;
+  width: 20px;
+  height: 20px;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.lesson-resize-handle::after {
+  content: '';
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  border-bottom-right-radius: 4px;
+  opacity: 0.75;
+}
+
+.lesson-resize-handle:hover::after {
+  border-color: var(--accent);
+  opacity: 1;
 }
 
 .lesson-panel-kicker {
@@ -520,6 +837,58 @@ html {
   margin: 0;
   font-family: var(--font-display);
   font-size: 1.35rem;
+}
+
+.lesson-panel-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lesson-open-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.1rem;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.lesson-page-main {
+  position: relative;
+  z-index: 1;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 4rem;
+}
+
+.lesson-article {
+  margin-top: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-strong);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.lesson-article-kicker {
+  padding: 1.15rem 2rem 0;
+}
+
+.lesson-article-body {
+  padding: 0.5rem 2rem 2.25rem;
+}
+
+@media (max-width: 640px) {
+  .lesson-article-kicker {
+    padding: 1rem 1.25rem 0;
+  }
+
+  .lesson-article-body {
+    padding: 0.5rem 1.25rem 1.75rem;
+  }
 }
 
 .ghost-btn {
@@ -538,6 +907,8 @@ html {
 }
 
 .lesson-panel-content {
+  flex: 1;
+  min-height: 0;
   padding: 1rem 1.25rem 1.5rem;
   overflow: auto;
   line-height: 1.7;
@@ -641,19 +1012,14 @@ html {
 }
 
 @media (max-width: 900px) {
-  .course-page.panel-open .course-stage {
-    grid-template-columns: 1fr;
-  }
-
+  /* 窄屏时浮动面板改为底部贴边，仍不压缩图谱 */
   .lesson-panel.is-open {
-    position: absolute;
-    inset: auto 1rem 1rem 1rem;
-    max-height: 48%;
-    z-index: 5;
-  }
-
-  .course-stage {
-    position: relative;
+    top: auto;
+    right: 1rem;
+    bottom: 1rem;
+    left: 1rem;
+    width: auto;
+    max-height: 55%;
   }
 
   .home-hero {

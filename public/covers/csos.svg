@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="手写 x64 多核操作系统封面">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071417"/>
+      <stop offset="100%" stop-color="#0d2f36"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect x="72" y="72" width="520" height="300" rx="14" fill="#0a1f24" stroke="#2dd4bf" stroke-opacity="0.35"/>
+  <circle cx="104" cy="100" r="6" fill="#f87171"/>
+  <circle cx="128" cy="100" r="6" fill="#fbbf24"/>
+  <circle cx="152" cy="100" r="6" fill="#34d399"/>
+  <text x="104" y="160" fill="#5eead4" font-family="monospace" font-size="24">kernel_main(boot_info)</text>
+  <text x="104" y="205" fill="#a7f3d0" font-family="monospace" font-size="21">  init_gdt();  init_idt();</text>
+  <text x="104" y="245" fill="#a7f3d0" font-family="monospace" font-size="21">  init_pmm();  init_vmm();</text>
+  <text x="104" y="285" fill="#a7f3d0" font-family="monospace" font-size="21">  init_sched(); init_smp();</text>
+  <text x="104" y="325" fill="#e0f2fe" font-family="monospace" font-size="21">  -&gt; userland / compositor</text>
+  <g fill="none" stroke="#5eead4" stroke-width="3" opacity="0.8">
+    <circle cx="668" cy="180" r="13"/>
+    <circle cx="716" cy="250" r="10"/>
+    <circle cx="648" cy="292" r="9"/>
+    <path d="M668 180 L716 250 L648 292"/>
+  </g>
+  <text x="64" y="440" fill="#ecfdf5" font-family="Georgia, serif" font-size="42">CSOS · x64 OS</text>
+</svg>
