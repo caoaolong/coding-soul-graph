@@ -12,7 +12,7 @@ import {
   type NodeProps,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import type { CourseGraph } from '../types/course'
+import type { CourseGraph, NodeVariant } from '../types/course'
 import { fallbackPosition, hasPosition } from '../lib/graphLayout'
 import { usePreferences, type ResolvedTheme } from '../lib/PreferencesContext'
 
@@ -42,8 +42,6 @@ type CourseEdgeType = Edge
 const graphPalettes: Record<
   ResolvedTheme,
   {
-    nodeSelected: string
-    nodeActive: string
     nodeInactive: string
     nodeRing: string
     labelActive: string
@@ -51,11 +49,10 @@ const graphPalettes: Record<
     linkDefault: string
     linkActive: string
     linkInactive: string
+    variants: Record<NodeVariant, { active: string; selected: string }>
   }
 > = {
   light: {
-    nodeSelected: '#0f766e',
-    nodeActive: '#1d4e4a',
     nodeInactive: 'rgba(20, 33, 43, 0.18)',
     nodeRing: '#5eead4',
     labelActive: '#14212b',
@@ -63,10 +60,16 @@ const graphPalettes: Record<
     linkDefault: 'rgba(15, 118, 110, 0.35)',
     linkActive: '#0f766e',
     linkInactive: 'rgba(20, 33, 43, 0.08)',
+    variants: {
+      primary: { active: '#2563eb', selected: '#1d4ed8' },
+      success: { active: '#16a34a', selected: '#15803d' },
+      warning: { active: '#d97706', selected: '#b45309' },
+      error: { active: '#dc2626', selected: '#b91c1c' },
+      default: { active: '#1d4e4a', selected: '#0f766e' },
+      secondary: { active: '#64748b', selected: '#475569' },
+    },
   },
   dark: {
-    nodeSelected: '#14b8a6',
-    nodeActive: '#2a7f76',
     nodeInactive: 'rgba(232, 240, 238, 0.18)',
     nodeRing: '#5eead4',
     labelActive: '#e8f0ee',
@@ -74,6 +77,14 @@ const graphPalettes: Record<
     linkDefault: 'rgba(94, 234, 212, 0.35)',
     linkActive: '#2dd4bf',
     linkInactive: 'rgba(232, 240, 238, 0.08)',
+    variants: {
+      primary: { active: '#3b82f6', selected: '#60a5fa' },
+      success: { active: '#22c55e', selected: '#4ade80' },
+      warning: { active: '#f59e0b', selected: '#fbbf24' },
+      error: { active: '#ef4444', selected: '#f87171' },
+      default: { active: '#2a7f76', selected: '#14b8a6' },
+      secondary: { active: '#94a3b8', selected: '#cbd5e1' },
+    },
   },
 }
 
@@ -151,6 +162,12 @@ function KnowledgeGraphInner({ graph, selectedId, onSelect, editable = false, on
         ? { x: node.x!, y: node.y! }
         : fallbackPosition(index, graph.nodes.length)
       const isActive = !selectedId || neighborIds.has(node.id)
+      const variant: NodeVariant = node.variant
+      const fill = !isActive
+        ? palette.nodeInactive
+        : isSelected
+          ? palette.variants[variant].selected
+          : palette.variants[variant].active
       return {
         id: node.id,
         type: 'course',
@@ -164,7 +181,7 @@ function KnowledgeGraphInner({ graph, selectedId, onSelect, editable = false, on
         data: {
           label: node.label || node.id,
           diameter: radius * 2,
-          fill: isSelected ? palette.nodeSelected : isActive ? palette.nodeActive : palette.nodeInactive,
+          fill,
           ring: isSelected,
           ringColor: palette.nodeRing,
           labelColor: isActive ? palette.labelActive : palette.labelInactive,

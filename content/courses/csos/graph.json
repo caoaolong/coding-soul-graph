@@ -1,50 +1,214 @@
 {
   "nodes": [
-    { "id": "overview", "label": "系统全景与启动链", "lesson": "overview", "group": "boot" },
-    { "id": "build-env", "label": "构建与运行环境", "lesson": "build-env", "group": "boot" },
-    { "id": "uefi-boot", "label": "UEFI 引导", "lesson": "uefi-boot", "group": "boot" },
-    { "id": "elf-loading", "label": "ELF 加载", "lesson": "elf-loading", "group": "boot" },
-    { "id": "long-mode", "label": "进入 Long Mode", "lesson": "long-mode", "group": "boot" },
-    { "id": "gdt-idt", "label": "GDT 与 IDT", "lesson": "gdt-idt", "group": "kernel" },
-    { "id": "interrupts", "label": "中断与异常", "lesson": "interrupts", "group": "kernel" },
-    { "id": "apic", "label": "APIC 与多核 SMP", "lesson": "apic", "group": "kernel" },
-    { "id": "pmm", "label": "物理内存管理", "lesson": "pmm", "group": "memory" },
-    { "id": "vmm", "label": "虚拟内存与分页", "lesson": "vmm", "group": "memory" },
-    { "id": "heap", "label": "内核堆", "lesson": "heap", "group": "memory" },
-    { "id": "scheduling", "label": "任务与调度", "lesson": "scheduling", "group": "kernel" },
-    { "id": "syscall", "label": "系统调用", "lesson": "syscall", "group": "kernel" },
-    { "id": "vfs", "label": "VFS 与挂载", "lesson": "vfs", "group": "fs" },
-    { "id": "filesystems", "label": "FAT32 与 ext4", "lesson": "filesystems", "group": "fs" },
-    { "id": "storage", "label": "ATA 存储与分区", "lesson": "storage", "group": "fs" },
-    { "id": "devices", "label": "设备框架与驱动", "lesson": "devices", "group": "kernel" },
-    { "id": "graphics", "label": "图形与控制台", "lesson": "graphics", "group": "gui" },
-    { "id": "compositor", "label": "合成器服务", "lesson": "compositor", "group": "gui" },
-    { "id": "userland", "label": "用户态程序", "lesson": "userland", "group": "gui" }
+    {
+      "id": "csos-x64",
+      "label": "CSOS-X64",
+      "variant": "error",
+      "lesson": "csos-x64",
+      "x": -163,
+      "y": 37
+    },
+    {
+      "id": "node",
+      "label": "内核",
+      "variant": "default",
+      "lesson": "node",
+      "x": 55,
+      "y": 24
+    },
+    {
+      "id": "framebuffer",
+      "label": "FrameBuffer",
+      "variant": "default",
+      "lesson": "framebuffer",
+      "x": 360,
+      "y": -24
+    },
+    {
+      "id": "node-2",
+      "label": "设备驱动",
+      "variant": "default",
+      "lesson": "node-2",
+      "x": 219,
+      "y": 55
+    },
+    {
+      "id": "gpu",
+      "label": "GPU驱动",
+      "variant": "default",
+      "lesson": "gpu",
+      "x": 353,
+      "y": 85
+    },
+    {
+      "id": "node-3",
+      "label": "矢量字体",
+      "variant": "default",
+      "lesson": "node-3",
+      "x": 461,
+      "y": 118
+    },
+    {
+      "id": "node-4",
+      "label": "点阵字体",
+      "variant": "default",
+      "lesson": "node-4",
+      "x": 471,
+      "y": -51
+    },
+    {
+      "id": "node-5",
+      "label": "虚拟文件系统",
+      "variant": "default",
+      "lesson": "node-5",
+      "x": 122,
+      "y": -77
+    },
+    {
+      "id": "node-6",
+      "label": "中断",
+      "variant": "default",
+      "lesson": "node-6",
+      "x": -102,
+      "y": 127
+    },
+    {
+      "id": "node-7",
+      "label": "任务调度",
+      "variant": "default",
+      "lesson": "node-7",
+      "x": -79,
+      "y": -100
+    },
+    {
+      "id": "node-8",
+      "label": "内存管理",
+      "variant": "default",
+      "lesson": "node-8",
+      "x": 20,
+      "y": 205
+    },
+    {
+      "id": "node-9",
+      "label": "磁盘驱动",
+      "variant": "default",
+      "lesson": "node-9",
+      "x": 253,
+      "y": -86
+    },
+    {
+      "id": "node-10",
+      "label": "文件系统",
+      "variant": "default",
+      "lesson": "node-10",
+      "x": 196,
+      "y": -169
+    },
+    {
+      "id": "fat32",
+      "label": "FAT32",
+      "variant": "default",
+      "lesson": "fat32",
+      "x": 238,
+      "y": -273
+    },
+    {
+      "id": "ext4",
+      "label": "ext4",
+      "variant": "default",
+      "lesson": "ext4",
+      "x": 325,
+      "y": -239
+    },
+    {
+      "id": "node-11",
+      "label": "磁盘分区",
+      "variant": "default",
+      "lesson": "node-11",
+      "x": 347,
+      "y": -142
+    },
+    {
+      "id": "node-12",
+      "label": "系统调用",
+      "variant": "default",
+      "lesson": "node-12",
+      "x": 146,
+      "y": 152
+    }
   ],
   "links": [
-    { "source": "overview", "target": "build-env" },
-    { "source": "overview", "target": "uefi-boot" },
-    { "source": "uefi-boot", "target": "elf-loading" },
-    { "source": "elf-loading", "target": "long-mode" },
-    { "source": "long-mode", "target": "gdt-idt" },
-    { "source": "gdt-idt", "target": "interrupts" },
-    { "source": "interrupts", "target": "apic" },
-    { "source": "long-mode", "target": "pmm" },
-    { "source": "pmm", "target": "vmm" },
-    { "source": "vmm", "target": "heap" },
-    { "source": "gdt-idt", "target": "scheduling" },
-    { "source": "interrupts", "target": "scheduling" },
-    { "source": "apic", "target": "scheduling" },
-    { "source": "heap", "target": "scheduling" },
-    { "source": "scheduling", "target": "syscall" },
-    { "source": "syscall", "target": "vfs" },
-    { "source": "vfs", "target": "filesystems" },
-    { "source": "devices", "target": "storage" },
-    { "source": "storage", "target": "filesystems" },
-    { "source": "vfs", "target": "devices" },
-    { "source": "devices", "target": "graphics" },
-    { "source": "graphics", "target": "compositor" },
-    { "source": "syscall", "target": "userland" },
-    { "source": "compositor", "target": "userland" }
+    {
+      "source": "csos-x64",
+      "target": "node"
+    },
+    {
+      "source": "node-2",
+      "target": "framebuffer"
+    },
+    {
+      "source": "node",
+      "target": "node-2"
+    },
+    {
+      "source": "node-2",
+      "target": "gpu"
+    },
+    {
+      "source": "gpu",
+      "target": "node-3"
+    },
+    {
+      "source": "framebuffer",
+      "target": "node-4"
+    },
+    {
+      "source": "node",
+      "target": "node-5"
+    },
+    {
+      "source": "node-5",
+      "target": "node-2"
+    },
+    {
+      "source": "node",
+      "target": "node-6"
+    },
+    {
+      "source": "node",
+      "target": "node-7"
+    },
+    {
+      "source": "node",
+      "target": "node-8"
+    },
+    {
+      "source": "node-2",
+      "target": "node-9"
+    },
+    {
+      "source": "node-9",
+      "target": "node-10"
+    },
+    {
+      "source": "node-10",
+      "target": "fat32"
+    },
+    {
+      "source": "node-10",
+      "target": "ext4"
+    },
+    {
+      "source": "node-9",
+      "target": "node-11"
+    },
+    {
+      "source": "node-5",
+      "target": "node-10"
+    },
+    {
+      "source": "node",
+      "target": "node-12"
+    }
   ]
 }

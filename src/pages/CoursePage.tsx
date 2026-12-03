@@ -32,6 +32,14 @@ function idFromLabel(label: string): string {
   return slug || 'node'
 }
 
+/** 首个节点样式锁定为 error：任何图谱写入前都强制归一，避免首节点被改成其他样式 */
+function withFirstNodeLocked(graph: CourseGraph): CourseGraph {
+  if (graph.nodes.length === 0) return graph
+  const first = graph.nodes[0]
+  if (first.variant === 'error') return graph
+  return { ...graph, nodes: graph.nodes.map((node, index) => (index === 0 ? { ...node, variant: 'error' as const } : node)) }
+}
+
 export function CoursePage() {
   const { courseId = '' } = useParams()
   const course = getCourse(courseId)
@@ -68,14 +76,56 @@ export function CoursePage() {
     return course.lessons[selectedNode.lesson] ?? null
   }, [course, selectedNode])
 
-  // 选中节点变化时，把其课件载入编辑草稿
+  // 课件下拉选项：磁盘已有的 lessons/*.md（course.lessons 的 key）与图谱中各节点已关联的值取并集，
+  // 保证新建节点默认的 lesson=id（文件尚未落盘）在选项中可见、可选中
+  const lessonSlugs = useMemo(() => {
+    const set = new Set<string>()
+    if (course) {
+      for (const slug of Object.keys(course.lessons)) set.add(slug)
+    }
+    if (displayGraph) {
+      for (const node of displayGraph.nodes) {
+        if (node.lesson) set.add(node.lesson)
+      }
+    }
+    return [...set].sort((a, b) => a.localeCompare(b, 'zh-CN'))
+  }, [course, displayGraph])
+
+  // 选中节点或其关联课件变化时，把对应课件载入编辑草稿（下拉切换为离散选择，直接重载）
   useEffect(() => {
     if (!editMode || !selectedNode) return
     setDraftMarkdown(markdown ?? `# ${selectedNode.label}\n\n`)
     setDirtyLesson(false)
-    // 只在切换选中节点时重载，编辑课件名时不覆盖正在写的内容
+    // 只在切换选中节点/关联课件时重载，正文输入时不覆盖正在写的内容
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editMode, selectedNode?.id])
+  }, [editMode, selectedNode?.id, selectedNode?.lesson])
+
+  // 图谱自动保存：编辑态下草稿变脏后防抖写盘，不再需要手动保存按钮
+  useEffect(() => {
+    if (!editMode || !dirtyGraph || !draftGraph || !course) return
+    setSaving(true)
+    const timer = window.setTimeout(() => {
+      const normalized = withFirstNodeLocked(draftGraph)
+      void (async () => {
+        try {
+          // 仅开发环境会走到这里：动态加载写文件接口，生产构建会连同 editor 模块一起剔除
+          if (import.meta.env.DEV) {
+            const { saveGraphToDisk } = await import('../lib/editor')
+            await saveGraphToDisk(course.id, normalized)
+            setDirtyGraph(false)
+            setStatus(t.savedLocal)
+          }
+        } catch (error) {
+          setStatus(`${t.saveFailed}：${error instanceof Error ? error.message : ''}`)
+        } finally {
+          setSaving(false)
+        }
+      })()
+    }, 800)
+    return () => window.clearTimeout(timer)
+    // draftGraph 每次变更都重置防抖计时；course.id/t 变化时用最新值保存
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editMode, dirtyGraph, draftGraph, course?.id])
 
   if (!course || !displayGraph) {
     return <Navigate to="/" replace />
@@ -83,8 +133,8 @@ export function CoursePage() {
 
   const toggleEditMode = () => {
     if (!editMode) {
-      // 进入编辑时给缺坐标的节点补网格草稿坐标，拖动后保存即成正式手动布局
-      setDraftGraph(withFallbackPositions(course.graph))
+      // 进入编辑时给缺坐标的节点补网格草稿坐标，并把首节点样式锁定为 error
+      setDraftGraph(withFirstNodeLocked(withFallbackPositions(course.graph)))
       setDirtyGraph(false)
       setStatus(null)
     }
@@ -101,11 +151,18 @@ export function CoursePage() {
   }
 
   const updateNode = (nodeId: string, patch: Partial<GraphNode>) => {
-    setDraftGraph((graph) =>
-      graph
-        ? { ...graph, nodes: graph.nodes.map((node) => (node.id === nodeId ? { ...node, ...patch } : node)) }
-        : graph,
-    )
+    setDraftGraph((graph) => {
+      if (!graph) return graph
+      const isFirst = graph.nodes[0]?.id === nodeId
+      // 首节点样式锁定为 error，前端直接丢弃对它的样式修改
+      const safePatch = isFirst && patch.variant !== undefined && patch.variant !== 'error' ? { ...patch, variant: 'error' as const } : patch
+      return {
+        ...graph,
+        nodes: graph.nodes.map((node, index) =>
+          node.id === nodeId ? { ...node, ...safePatch, ...(index === 0 ? { variant: 'error' as const } : {}) } : node,
+        ),
+      }
+    })
     setDirtyGraph(true)
   }
 
@@ -113,8 +170,14 @@ export function CoursePage() {
     setDraftGraph((graph) => {
       if (!graph) return graph
       const id = uniqueNodeId(idFromLabel(label), graph)
-      // 新节点先放到网格末尾空位，之后可直接拖到目标位置
-      const node: GraphNode = { id, label, lesson: id, ...fallbackPosition(graph.nodes.length, graph.nodes.length + 1) }
+      // 新节点先放到网格末尾空位，之后可直接拖到目标位置；空图谱的首个节点直接锁定为 error
+      const node: GraphNode = {
+        id,
+        label,
+        variant: graph.nodes.length === 0 ? 'error' : 'default',
+        lesson: id,
+        ...fallbackPosition(graph.nodes.length, graph.nodes.length + 1),
+      }
       setSelectedId(id)
       return { ...graph, nodes: [...graph.nodes, node] }
     })
@@ -124,10 +187,10 @@ export function CoursePage() {
   const deleteNode = (nodeId: string) => {
     setDraftGraph((graph) =>
       graph
-        ? {
+        ? withFirstNodeLocked({
             nodes: graph.nodes.filter((node) => node.id !== nodeId),
             links: graph.links.filter((link) => link.source !== nodeId && link.target !== nodeId),
-          }
+          })
         : graph,
     )
     setDirtyGraph(true)
@@ -152,24 +215,6 @@ export function CoursePage() {
       graph ? { ...graph, links: graph.links.filter((_, i) => i !== index) } : graph,
     )
     setDirtyGraph(true)
-  }
-
-  const handleSaveGraph = async () => {
-    if (!draftGraph) return
-    setSaving(true)
-    try {
-      // 仅开发环境会走到这里：动态加载写文件接口，生产构建会连同 editor 模块一起剔除
-      if (import.meta.env.DEV) {
-        const { saveGraphToDisk } = await import('../lib/editor')
-        await saveGraphToDisk(course.id, draftGraph)
-        setDirtyGraph(false)
-        setStatus(t.savedLocal)
-      }
-    } catch (error) {
-      setStatus(`${t.saveFailed}：${error instanceof Error ? error.message : ''}`)
-    } finally {
-      setSaving(false)
-    }
   }
 
   const handleSaveLesson = async () => {
@@ -233,6 +278,7 @@ export function CoursePage() {
             <GraphEditorPanel
               graph={displayGraph}
             selectedNode={selectedNode}
+            lessonSlugs={lessonSlugs}
             markdown={draftMarkdown}
             dirtyGraph={dirtyGraph}
             dirtyLesson={dirtyLesson}
@@ -248,7 +294,6 @@ export function CoursePage() {
             onDeleteNode={deleteNode}
             onAddLink={addLink}
             onDeleteLink={deleteLink}
-              onSaveGraph={handleSaveGraph}
               onSaveLesson={handleSaveLesson}
             />
           </Suspense>

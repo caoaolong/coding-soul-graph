@@ -591,6 +591,11 @@ html {
   outline-offset: 1px;
 }
 
+.edit-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .btn-primary {
   border: 0;
   border-radius: 999px;

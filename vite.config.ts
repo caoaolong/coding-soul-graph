@@ -14,8 +14,8 @@ const SLUG_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-_]*$/
 interface IncomingGraphNode {
   id?: unknown
   label?: unknown
+  variant?: unknown
   lesson?: unknown
-  group?: unknown
   x?: unknown
   y?: unknown
 }
@@ -48,7 +48,9 @@ function sendJson(res: { statusCode?: number; setHeader?: (k: string, v: string)
   res.end(JSON.stringify(data))
 }
 
-function validateGraph(data: unknown): { nodes: Array<{ id: string; label: string; lesson?: string; group?: string; x?: number; y?: number }>; links: Array<{ source: string; target: string; label?: string }> } {
+const NODE_VARIANTS = new Set(['primary', 'success', 'warning', 'error', 'default', 'secondary'])
+
+function validateGraph(data: unknown): { nodes: Array<{ id: string; label: string; variant: string; lesson?: string; x?: number; y?: number }>; links: Array<{ source: string; target: string; label?: string }> } {
   const graph = data as { nodes?: IncomingGraphNode[]; links?: IncomingGraphLink[] }
   if (!Array.isArray(graph.nodes) || !Array.isArray(graph.links)) throw new Error('图谱数据格式不正确')
 
@@ -58,14 +60,17 @@ function validateGraph(data: unknown): { nodes: Array<{ id: string; label: strin
     if (ids.has(node.id)) throw new Error(`节点 id 重复：${node.id}`)
     ids.add(node.id)
     if (typeof node.label !== 'string' || !node.label.trim()) throw new Error(`节点「${node.id}」缺少名称`)
+    if (typeof node.variant !== 'string' || !NODE_VARIANTS.has(node.variant)) {
+      throw new Error(`节点「${node.id}」缺少合法样式 variant`)
+    }
     if (node.lesson !== undefined && (typeof node.lesson !== 'string' || !SLUG_PATTERN.test(node.lesson))) {
       throw new Error(`节点「${node.id}」的课件名不合法`)
     }
     return {
       id: node.id,
       label: node.label.trim(),
+      variant: node.variant,
       ...(typeof node.lesson === 'string' ? { lesson: node.lesson } : {}),
-      ...(typeof node.group === 'string' ? { group: node.group } : {}),
       // 手动布局坐标：有限数字才保留并取整，非法值直接丢弃
       ...(typeof node.x === 'number' && Number.isFinite(node.x) ? { x: Math.round(node.x) } : {}),
       ...(typeof node.y === 'number' && Number.isFinite(node.y) ? { y: Math.round(node.y) } : {}),

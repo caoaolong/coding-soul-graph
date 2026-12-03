@@ -5,12 +5,17 @@ export interface CourseMeta {
   cover: string
 }
 
+export type NodeVariant = 'primary' | 'success' | 'warning' | 'error' | 'default' | 'secondary'
+
+export const NODE_VARIANTS: NodeVariant[] = ['primary', 'success', 'warning', 'error', 'default', 'secondary']
+
 export interface GraphNode {
   id: string
   label: string
+  /** 节点样式：primary / success / warning / error / default / secondary */
+  variant: NodeVariant
   /** 对应 content/.../lessons 下的 markdown 文件名（不含 .md） */
   lesson?: string
-  group?: string
   /** 手动布局坐标（编辑模式拖动后随图谱保存）；缺失时按固定网格临时摆放 */
   x?: number
   y?: number

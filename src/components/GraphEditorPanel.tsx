@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import type { CourseGraph, GraphNode } from '../types/course'
+import { NODE_VARIANTS, type CourseGraph, type GraphNode } from '../types/course'
 import { usePreferences } from '../lib/PreferencesContext'
 
 interface GraphEditorPanelProps {
   graph: CourseGraph
   selectedNode: GraphNode | null
+  lessonSlugs: string[]
   markdown: string
   dirtyGraph: boolean
   dirtyLesson: boolean
@@ -17,13 +18,13 @@ interface GraphEditorPanelProps {
   onDeleteNode: (nodeId: string) => void
   onAddLink: (source: string, target: string) => void
   onDeleteLink: (index: number) => void
-  onSaveGraph: () => void
   onSaveLesson: () => void
 }
 
 export function GraphEditorPanel({
   graph,
   selectedNode,
+  lessonSlugs,
   markdown,
   dirtyGraph,
   dirtyLesson,
@@ -36,7 +37,6 @@ export function GraphEditorPanel({
   onDeleteNode,
   onAddLink,
   onDeleteLink,
-  onSaveGraph,
   onSaveLesson,
 }: GraphEditorPanelProps) {
   const { t } = usePreferences()
@@ -49,6 +49,7 @@ export function GraphEditorPanel({
   }, [selectedNode])
 
   const labelOf = (id: string) => graph.nodes.find((node) => node.id === id)?.label ?? id
+  const isFirstNode = selectedNode !== null && graph.nodes[0]?.id === selectedNode.id
 
   return (
     <aside className="editor-panel" aria-label={t.editorTitle}>
@@ -102,12 +103,40 @@ export function GraphEditorPanel({
           </label>
 
           <label className="edit-field">
+            <span>{t.nodeVariantField}</span>
+            <select
+              className="edit-input"
+              value={selectedNode.variant}
+              disabled={isFirstNode}
+              title={isFirstNode ? t.firstNodeVariantLocked : undefined}
+              onChange={(event) => onUpdateNode(selectedNode.id, { variant: event.target.value as GraphNode['variant'] })}
+            >
+              {NODE_VARIANTS.map((variant) => (
+                <option key={variant} value={variant}>
+                  {variant}
+                </option>
+              ))}
+            </select>
+          </label>
+          {isFirstNode && <p className="editor-note">{t.firstNodeVariantLocked}</p>}
+
+          <label className="edit-field">
             <span>{t.lessonSlugField}</span>
-            <input
+            <select
               className="edit-input"
               value={selectedNode.lesson ?? ''}
-              onChange={(event) => onUpdateNode(selectedNode.id, { lesson: event.target.value })}
-            />
+              onChange={(event) => onUpdateNode(selectedNode.id, { lesson: event.target.value || undefined })}
+            >
+              <option value="">{t.lessonNoneOption}</option>
+              {(selectedNode.lesson && !lessonSlugs.includes(selectedNode.lesson)
+                ? [selectedNode.lesson, ...lessonSlugs]
+                : lessonSlugs
+              ).map((slug) => (
+                <option key={slug} value={slug}>
+                  {slug}
+                </option>
+              ))}
+            </select>
           </label>
 
           <label className="edit-field">
@@ -121,7 +150,7 @@ export function GraphEditorPanel({
           </label>
 
           <div className="editor-row">
-            <button type="button" className="btn-primary" disabled={saving} onClick={onSaveLesson}>
+            <button type="button" className="btn-primary" disabled={saving || !selectedNode.lesson} onClick={onSaveLesson}>
               {saving ? t.saving : t.saveLesson}
             </button>
             <button
@@ -183,10 +212,7 @@ export function GraphEditorPanel({
       </section>
 
       <div className="editor-footer">
-        <button type="button" className="btn-primary" disabled={saving} onClick={onSaveGraph}>
-          {saving ? t.saving : t.saveGraph}
-        </button>
-        {status && <span className="editor-status">{status}</span>}
+        {saving ? <span className="editor-status">{t.saving}</span> : dirtyGraph ? <span className="editor-status">{t.unsavedChanges}</span> : status ? <span className="editor-status">{status}</span> : null}
       </div>
     </aside>
   )
