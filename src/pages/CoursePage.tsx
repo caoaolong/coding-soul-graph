@@ -269,7 +269,6 @@ export function CoursePage() {
               {t.editMode}
             </button>
           )}
-          <p className="course-hint">{t.courseHint}</p>
         </div>
       </div>
 
