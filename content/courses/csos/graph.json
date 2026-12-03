@@ -21,8 +21,8 @@
       "label": "FrameBuffer",
       "variant": "default",
       "lesson": "framebuffer",
-      "x": 360,
-      "y": -24
+      "x": 480,
+      "y": -3
     },
     {
       "id": "node-2",
@@ -53,8 +53,8 @@
       "label": "点阵字体",
       "variant": "default",
       "lesson": "node-4",
-      "x": 471,
-      "y": -51
+      "x": 601,
+      "y": 44
     },
     {
       "id": "node-5",
@@ -93,40 +93,40 @@
       "label": "磁盘驱动",
       "variant": "default",
       "lesson": "node-9",
-      "x": 253,
-      "y": -86
+      "x": 557,
+      "y": -211
     },
     {
       "id": "node-10",
       "label": "文件系统",
       "variant": "default",
       "lesson": "node-10",
-      "x": 196,
-      "y": -169
+      "x": 500,
+      "y": -294
     },
     {
       "id": "fat32",
       "label": "FAT32",
       "variant": "default",
       "lesson": "fat32",
-      "x": 238,
-      "y": -273
+      "x": 542,
+      "y": -398
     },
     {
       "id": "ext4",
       "label": "ext4",
       "variant": "default",
       "lesson": "ext4",
-      "x": 325,
-      "y": -239
+      "x": 629,
+      "y": -364
     },
     {
       "id": "node-11",
       "label": "磁盘分区",
       "variant": "default",
       "lesson": "node-11",
-      "x": 327,
-      "y": -179
+      "x": 631,
+      "y": -304
     },
     {
       "id": "node-12",
@@ -141,16 +141,112 @@
       "label": "物理接口",
       "variant": "default",
       "lesson": "node-13",
-      "x": 374,
-      "y": -101
+      "x": 655,
+      "y": -165
     },
     {
       "id": "node-14",
       "label": "传输协议",
       "variant": "default",
       "lesson": "node-14",
-      "x": 398,
-      "y": -151
+      "x": 794,
+      "y": -286
+    },
+    {
+      "id": "ide-pata",
+      "label": "IDE/PATA",
+      "variant": "default",
+      "lesson": "ide-pata",
+      "x": 776,
+      "y": -110
+    },
+    {
+      "id": "sata",
+      "label": "SATA",
+      "variant": "default",
+      "lesson": "sata",
+      "x": 776,
+      "y": -191
+    },
+    {
+      "id": "pio",
+      "label": "PIO",
+      "variant": "default",
+      "lesson": "pio",
+      "x": 838,
+      "y": -369
+    },
+    {
+      "id": "dma",
+      "label": "DMA",
+      "variant": "default",
+      "lesson": "dma",
+      "x": 893,
+      "y": -294
+    },
+    {
+      "id": "ahci",
+      "label": "AHCI",
+      "variant": "default",
+      "lesson": "ahci",
+      "x": 900,
+      "y": -230
+    },
+    {
+      "id": "nvme",
+      "label": "NVMe",
+      "variant": "default",
+      "lesson": "nvme",
+      "x": 881,
+      "y": -178
+    },
+    {
+      "id": "m-2-u-2",
+      "label": "M.2 / U.2",
+      "variant": "default",
+      "lesson": "m-2-u-2",
+      "x": 744,
+      "y": -46
+    },
+    {
+      "id": "pcie",
+      "label": "PCIe",
+      "variant": "default",
+      "lesson": "pcie",
+      "x": 670,
+      "y": -34
+    },
+    {
+      "id": "node-15",
+      "label": "命令接口",
+      "variant": "default",
+      "lesson": "node-15",
+      "x": 574,
+      "y": -62
+    },
+    {
+      "id": "ata",
+      "label": "ATA",
+      "variant": "default",
+      "lesson": "ata",
+      "x": 722,
+      "y": 86
+    },
+    {
+      "id": "scsi",
+      "label": "SCSI",
+      "variant": "default",
+      "lesson": "scsi",
+      "x": 660,
+      "y": 100
+    },
+    {
+      "id": "ata-pio-mode",
+      "label": "ATA PIO Mode",
+      "variant": "warning",
+      "lesson": "ata-pio-mode",
+      "x": 1147,
+      "y": -118
     }
   ],
   "links": [
@@ -233,6 +329,62 @@
     {
       "source": "node-9",
       "target": "node-14"
+    },
+    {
+      "source": "node-13",
+      "target": "ide-pata"
+    },
+    {
+      "source": "node-13",
+      "target": "sata"
+    },
+    {
+      "source": "node-14",
+      "target": "pio"
+    },
+    {
+      "source": "node-14",
+      "target": "dma"
+    },
+    {
+      "source": "node-14",
+      "target": "ahci"
+    },
+    {
+      "source": "node-14",
+      "target": "nvme"
+    },
+    {
+      "source": "node-13",
+      "target": "m-2-u-2"
+    },
+    {
+      "source": "node-13",
+      "target": "pcie"
+    },
+    {
+      "source": "node-9",
+      "target": "node-15"
+    },
+    {
+      "source": "node-15",
+      "target": "ata"
+    },
+    {
+      "source": "node-15",
+      "target": "scsi"
+    },
+    {
+      "source": "ata-pio-mode",
+      "target": "ata"
+    },
+    {
+      "source": "ata-pio-mode",
+      "target": "pio"
+    },
+    {
+      "source": "ata-pio-mode",
+      "target": "ide-pata"
     }
   ]
 }

@@ -1,9 +1,10 @@
-import { memo, useCallback, useEffect, useMemo, useRef } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, type CSSProperties } from 'react'
 import {
   Handle,
   Position,
   ReactFlow,
   ReactFlowProvider,
+  SelectionMode,
   useEdgesState,
   useNodesState,
   useReactFlow,
@@ -23,6 +24,8 @@ interface KnowledgeGraphProps {
   /** 仅编辑模式可拖动节点；普通浏览时节点固定 */
   editable?: boolean
   onNodeMove?: (nodeId: string, x: number, y: number) => void
+  /** 新建节点后的聚焦请求（key 每次递增触发一次平滑居中，普通点选不传不触发） */
+  focusRequest?: { nodeId: string; key: number } | null
 }
 
 interface CourseNodeData extends Record<string, unknown> {
@@ -88,24 +91,29 @@ const graphPalettes: Record<
   },
 }
 
-/** 自定义节点：圆形（大小随连线数）+ 下方文字标签；锚点放在圆心，连线从圆心进出被圆盖住 */
+/** 自定义节点：六边形 HUD 芯片（大小随连线数）+ 下方文字标签；锚点放在中心，连线从中心进出被芯片盖住 */
 const CourseNode = memo(function CourseNode({ data }: NodeProps<CourseNodeType>) {
   return (
     <div
       className="graph-node"
       role="button"
       aria-label={data.label}
-      style={{ width: data.diameter, height: data.diameter, opacity: data.dimmed ? 0.55 : 1 }}
+      style={
+        {
+          width: data.diameter,
+          height: data.diameter,
+          opacity: data.dimmed ? 0.55 : 1,
+          '--node-fill': data.fill,
+          '--node-ring': data.ringColor,
+        } as CSSProperties
+      }
     >
       <Handle type="target" position={Position.Top} className="graph-node-handle" />
+      <div className={`graph-node-circle${data.ring ? ' is-selected' : ''}`} />
       <div
-        className="graph-node-circle"
-        style={{
-          background: data.fill,
-          boxShadow: data.ring ? `0 0 0 2px ${data.ringColor}` : undefined,
-        }}
-      />
-      <div className="graph-node-label" style={{ color: data.labelColor }}>
+        className={`graph-node-label${data.ring ? ' is-selected' : ''}`}
+        style={{ color: data.labelColor }}
+      >
         {data.label}
       </div>
       <Handle type="source" position={Position.Bottom} className="graph-node-handle" />
@@ -115,10 +123,10 @@ const CourseNode = memo(function CourseNode({ data }: NodeProps<CourseNodeType>)
 
 const nodeTypes = { course: CourseNode }
 
-function KnowledgeGraphInner({ graph, selectedId, onSelect, editable = false, onNodeMove }: KnowledgeGraphProps) {
+function KnowledgeGraphInner({ graph, selectedId, onSelect, editable = false, onNodeMove, focusRequest }: KnowledgeGraphProps) {
   const { resolvedTheme } = usePreferences()
   const palette = graphPalettes[resolvedTheme]
-  const { fitView } = useReactFlow()
+  const { fitView, setCenter, getZoom } = useReactFlow()
 
   const neighborIds = useMemo(() => {
     const set = new Set<string>()
@@ -154,6 +162,9 @@ function KnowledgeGraphInner({ graph, selectedId, onSelect, editable = false, on
     [degreeMap],
   )
 
+  // 框选出的多选集合由 React Flow 内部维护，这里用 ref 记住以便重建节点数据时不丢选中态
+  const multiSelectedIdsRef = useRef<ReadonlySet<string>>(new Set())
+
   const buildNodes = useCallback((): CourseNodeType[] => {
     return graph.nodes.map((node, index) => {
       const isSelected = selectedId === node.id
@@ -177,7 +188,8 @@ function KnowledgeGraphInner({ graph, selectedId, onSelect, editable = false, on
         width: radius * 2,
         height: radius * 2,
         draggable: editable,
-        selectable: false,
+        selectable: editable,
+        selected: editable && multiSelectedIdsRef.current.has(node.id),
         data: {
           label: node.label || node.id,
           diameter: radius * 2,
@@ -222,10 +234,25 @@ function KnowledgeGraphInner({ graph, selectedId, onSelect, editable = false, on
     setEdges(buildEdges())
   }, [buildEdges, setEdges])
 
-  // 只在节点集合（课程）变化时适配一次视野，编辑拖动保存坐标后不重新适配，避免画面跳动
+  // 新建节点后把视野平滑聚焦到新节点：只响应创建请求，普通点选节点不移动视野
+  useEffect(() => {
+    if (!focusRequest) return
+    const index = graph.nodes.findIndex((node) => node.id === focusRequest.nodeId)
+    if (index < 0) return
+    const node = graph.nodes[index]
+    const center = hasPosition(node)
+      ? { x: node.x!, y: node.y! }
+      : fallbackPosition(index, graph.nodes.length)
+    const timer = window.setTimeout(() => {
+      void setCenter(center.x, center.y, { zoom: getZoom(), duration: 500 })
+    }, 60)
+    return () => window.clearTimeout(timer)
+  }, [focusRequest, graph.nodes, getZoom, setCenter])
+
+  // 只在切换课程（首个节点变化）时适配一次视野；编辑新增/删除节点不重适配，避免抢掉新建聚焦且画面跳动
   const fittedSignatureRef = useRef('')
   useEffect(() => {
-    const signature = graph.nodes.map((node) => node.id).join('|')
+    const signature = graph.nodes[0]?.id ?? ''
     if (!signature || signature === fittedSignatureRef.current) return
     fittedSignatureRef.current = signature
     const timer = window.setTimeout(() => {
@@ -236,7 +263,7 @@ function KnowledgeGraphInner({ graph, selectedId, onSelect, editable = false, on
   }, [fitView, graph.nodes])
 
   return (
-    <div className="graph-canvas">
+    <div className={`graph-canvas${editable ? ' is-editable' : ''}`}>
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -245,8 +272,11 @@ function KnowledgeGraphInner({ graph, selectedId, onSelect, editable = false, on
         nodeTypes={nodeTypes}
         nodesDraggable={editable}
         nodesConnectable={false}
-        elementsSelectable={false}
-        panOnDrag
+        // 编辑模式：左键拖动画布空白处框选多个节点，中键拖动平移画布；浏览模式：左键拖动平移画布
+        elementsSelectable={editable}
+        selectionOnDrag={editable}
+        selectionMode={SelectionMode.Partial}
+        panOnDrag={editable ? [1] : true}
         zoomOnScroll
         zoomOnPinch
         preventScrolling
@@ -255,12 +285,33 @@ function KnowledgeGraphInner({ graph, selectedId, onSelect, editable = false, on
         fitView
         fitViewOptions={{ padding: { top: '5%', right: '5%', bottom: '12%', left: '5%' } }}
         deleteKeyCode={null}
+        onSelectionChange={({ nodes: selectedNodes }) => {
+          multiSelectedIdsRef.current = new Set(selectedNodes.map((node) => node.id))
+        }}
         onNodeClick={(_, node) => onSelect(selectedId === node.id ? null : node.id)}
         onPaneClick={() => onSelect(null)}
-        onNodeDragStop={(_, node) => {
-          // 松手时把左上角坐标换算回圆心坐标再提交草稿
-          const radius = (node.data?.diameter ?? 16) / 2
-          onNodeMove?.(node.id, Math.round(node.position.x + radius), Math.round(node.position.y + radius))
+        onNodeDragStop={(_, node, draggedNodes) => {
+          // 松手时把左上角坐标换算回圆心坐标再提交草稿；批量拖动时把整组节点一起提交
+          const targets = draggedNodes.length > 0 ? draggedNodes : [node]
+          for (const target of targets) {
+            const radius = (target.data?.diameter ?? 16) / 2
+            onNodeMove?.(
+              target.id,
+              Math.round(target.position.x + radius),
+              Math.round(target.position.y + radius),
+            )
+          }
+        }}
+        onSelectionDragStop={(_, draggedNodes) => {
+          // 拖动框选的选择框松手时，同样整组提交新坐标
+          for (const target of draggedNodes) {
+            const radius = (target.data?.diameter ?? 16) / 2
+            onNodeMove?.(
+              target.id,
+              Math.round(target.position.x + radius),
+              Math.round(target.position.y + radius),
+            )
+          }
         }}
       />
     </div>

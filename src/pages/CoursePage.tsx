@@ -3,7 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { KnowledgeGraph } from '../components/KnowledgeGraph'
 import { LessonPanel } from '../components/LessonPanel'
 import { SiteHeader } from '../components/SiteHeader'
-import { fallbackPosition, withFallbackPositions } from '../lib/graphLayout'
+import { findNodePlacement, withFallbackPositions } from '../lib/graphLayout'
 import { getCourse } from '../lib/loadCourses'
 import { usePreferences } from '../lib/PreferencesContext'
 import type { CourseGraph, GraphNode } from '../types/course'
@@ -51,6 +51,7 @@ export function CoursePage() {
   const [draftMarkdown, setDraftMarkdown] = useState('')
   const [dirtyGraph, setDirtyGraph] = useState(false)
   const [dirtyLesson, setDirtyLesson] = useState(false)
+  const [focusRequest, setFocusRequest] = useState<{ nodeId: string; key: number } | null>(null)
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState<string | null>(null)
 
@@ -167,20 +168,30 @@ export function CoursePage() {
   }
 
   const addNode = (label: string) => {
-    setDraftGraph((graph) => {
-      if (!graph) return graph
-      const id = uniqueNodeId(idFromLabel(label), graph)
-      // 新节点先放到网格末尾空位，之后可直接拖到目标位置；空图谱的首个节点直接锁定为 error
-      const node: GraphNode = {
-        id,
-        label,
-        variant: graph.nodes.length === 0 ? 'error' : 'default',
-        lesson: id,
-        ...fallbackPosition(graph.nodes.length, graph.nodes.length + 1),
-      }
-      setSelectedId(id)
-      return { ...graph, nodes: [...graph.nodes, node] }
+    const graph = draftGraph ?? course.graph
+    const id = uniqueNodeId(idFromLabel(label), graph)
+    // 新节点建在当前选中节点周围；没有选中节点时建在图谱绝对中心（原点），被占用则就近找空位；空图谱的首个节点直接锁定为 error
+    const anchorNode = selectedId ? graph.nodes.find((node) => node.id === selectedId) : undefined
+    const anchor =
+      anchorNode && typeof anchorNode.x === 'number' && typeof anchorNode.y === 'number'
+        ? { x: anchorNode.x, y: anchorNode.y }
+        : { x: 0, y: 0 }
+    const node: GraphNode = {
+      id,
+      label,
+      variant: graph.nodes.length === 0 ? 'error' : 'default',
+      lesson: id,
+      ...findNodePlacement(graph.nodes, anchor),
+    }
+    setDraftGraph({
+      ...graph,
+      nodes: [...graph.nodes, node],
+      // 有选中节点时自动连一条「选中节点 → 新节点」的边，没有选中则不连
+      links: anchorNode ? [...graph.links, { source: anchorNode.id, target: id }] : graph.links,
     })
+    setSelectedId(id)
+    // 创建完成后让视野平滑聚焦到新节点
+    setFocusRequest({ nodeId: id, key: Date.now() })
     setDirtyGraph(true)
   }
 
@@ -270,6 +281,7 @@ export function CoursePage() {
             onSelect={setSelectedId}
             editable={editMode}
             onNodeMove={moveNode}
+            focusRequest={focusRequest}
           />
         </section>
 

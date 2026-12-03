@@ -1,6 +1,26 @@
-import { useEffect, useState } from 'react'
-import { NODE_VARIANTS, type CourseGraph, type GraphNode } from '../types/course'
-import { usePreferences } from '../lib/PreferencesContext'
+import { useEffect, useState, type CSSProperties } from 'react'
+import { NODE_VARIANTS, type CourseGraph, type GraphNode, type NodeVariant } from '../types/course'
+import { usePreferences, type ResolvedTheme } from '../lib/PreferencesContext'
+
+// 与 KnowledgeGraph 中各节点样式在画布上的实际配色保持一致（分深浅主题）
+const VARIANT_COLORS: Record<ResolvedTheme, Record<NodeVariant, string>> = {
+  light: {
+    primary: '#2563eb',
+    success: '#16a34a',
+    warning: '#d97706',
+    error: '#dc2626',
+    default: '#1d4e4a',
+    secondary: '#64748b',
+  },
+  dark: {
+    primary: '#3b82f6',
+    success: '#22c55e',
+    warning: '#f59e0b',
+    error: '#ef4444',
+    default: '#2a7f76',
+    secondary: '#94a3b8',
+  },
+}
 
 interface GraphEditorPanelProps {
   graph: CourseGraph
@@ -39,7 +59,7 @@ export function GraphEditorPanel({
   onDeleteLink,
   onSaveLesson,
 }: GraphEditorPanelProps) {
-  const { t } = usePreferences()
+  const { t, resolvedTheme } = usePreferences()
   const [newLabel, setNewLabel] = useState('')
   const [linkSource, setLinkSource] = useState('')
   const [linkTarget, setLinkTarget] = useState('')
@@ -102,22 +122,28 @@ export function GraphEditorPanel({
             />
           </label>
 
-          <label className="edit-field">
+          <div className="edit-field">
             <span>{t.nodeVariantField}</span>
-            <select
-              className="edit-input"
-              value={selectedNode.variant}
-              disabled={isFirstNode}
-              title={isFirstNode ? t.firstNodeVariantLocked : undefined}
-              onChange={(event) => onUpdateNode(selectedNode.id, { variant: event.target.value as GraphNode['variant'] })}
-            >
-              {NODE_VARIANTS.map((variant) => (
-                <option key={variant} value={variant}>
-                  {variant}
-                </option>
-              ))}
-            </select>
-          </label>
+            <div className="variant-picker" role="radiogroup" aria-label={t.nodeVariantField}>
+              {NODE_VARIANTS.map((variant) => {
+                const isActive = selectedNode.variant === variant
+                return (
+                  <button
+                    key={variant}
+                    type="button"
+                    role="radio"
+                    aria-checked={isActive}
+                    aria-label={variant}
+                    title={isFirstNode ? t.firstNodeVariantLocked : variant}
+                    className={`variant-dot${isActive ? ' is-active' : ''}`}
+                    style={{ '--variant-color': VARIANT_COLORS[resolvedTheme][variant] } as CSSProperties}
+                    disabled={isFirstNode}
+                    onClick={() => onUpdateNode(selectedNode.id, { variant })}
+                  />
+                )
+              })}
+            </div>
+          </div>
           {isFirstNode && <p className="editor-note">{t.firstNodeVariantLocked}</p>}
 
           <label className="edit-field">
@@ -198,16 +224,23 @@ export function GraphEditorPanel({
         </div>
 
         <ul className="editor-links">
-          {graph.links.map((link, index) => (
-            <li key={`${link.source}-${link.target}-${index}`}>
-              <button type="button" className="editor-link-main" onClick={() => onSelectNode(link.source)}>
-                {labelOf(link.source)} → {labelOf(link.target)}
-              </button>
-              <button type="button" className="editor-link-del" aria-label={`${t.deleteLink} ${index + 1}`} onClick={() => onDeleteLink(index)}>
-                ×
-              </button>
-            </li>
-          ))}
+          {/* 只显示当前选中节点的连线；保留在全图中的原始下标用于删除 */}
+          {graph.links
+            .map((link, index) => ({ link, index }))
+            .filter(
+              ({ link }) =>
+                selectedNode && (link.source === selectedNode.id || link.target === selectedNode.id),
+            )
+            .map(({ link, index }) => (
+              <li key={`${link.source}-${link.target}-${index}`}>
+                <button type="button" className="editor-link-main" onClick={() => onSelectNode(link.source)}>
+                  {labelOf(link.source)} → {labelOf(link.target)}
+                </button>
+                <button type="button" className="editor-link-del" aria-label={`${t.deleteLink} ${index + 1}`} onClick={() => onDeleteLink(index)}>
+                  ×
+                </button>
+              </li>
+            ))}
         </ul>
       </section>
 
