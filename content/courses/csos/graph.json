@@ -125,8 +125,8 @@
       "label": "磁盘分区",
       "variant": "default",
       "lesson": "node-11",
-      "x": 347,
-      "y": -142
+      "x": 327,
+      "y": -179
     },
     {
       "id": "node-12",
@@ -135,6 +135,22 @@
       "lesson": "node-12",
       "x": 146,
       "y": 152
+    },
+    {
+      "id": "node-13",
+      "label": "物理接口",
+      "variant": "default",
+      "lesson": "node-13",
+      "x": 374,
+      "y": -101
+    },
+    {
+      "id": "node-14",
+      "label": "传输协议",
+      "variant": "default",
+      "lesson": "node-14",
+      "x": 398,
+      "y": -151
     }
   ],
   "links": [
@@ -209,6 +225,14 @@
     {
       "source": "node",
       "target": "node-12"
+    },
+    {
+      "source": "node-9",
+      "target": "node-13"
+    },
+    {
+      "source": "node-9",
+      "target": "node-14"
     }
   ]
 }
