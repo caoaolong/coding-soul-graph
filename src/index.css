@@ -425,11 +425,12 @@ html {
   font-size: 0.92rem;
 }
 
-.course-toolbar-right {
+/* 页头右侧控件行：主题/语言切换与页面追加控件（如编辑模式开关）同行排列 */
+.site-header-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1rem;
+  gap: 0.55rem 0.9rem;
 }
 
 .edit-toggle {
@@ -741,10 +742,27 @@ html {
   }
 }
 
+/* 课程页整体绝对布局占满视口：纵向弹性排列，页头与工具栏按内容高、图谱区吃满剩余高度，整页不滚动 */
+.course-page {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.course-page .site-header,
+.course-page .course-toolbar {
+  flex-shrink: 0;
+}
+
 .course-stage {
   position: relative;
-  height: calc(100vh - 6.75rem);
-  min-height: 480px;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
   padding: 0 1rem 1rem;
 }
 
@@ -765,237 +783,24 @@ html {
   height: 100%;
 }
 
-/* React Flow 图谱：透明底融入面板，节点为 DOM 元素（静止时零重绘） */
-.graph-canvas .react-flow {
-  background: transparent;
+/* Pixi WebGL 图谱画布：透明底融入面板，整图由 GPU 绘制 */
+.graph-canvas canvas {
+  display: block;
 }
 
-.graph-canvas .react-flow__attribution {
-  background: transparent;
-  color: var(--muted);
-}
-
-/* 光标状态区分：默认（浏览）模式不使用手型，画布与节点都是普通箭头，仅实际拖动画布时给抓紧反馈 */
-.graph-canvas .react-flow__pane {
+/* 光标状态区分：静止时普通箭头（不使用手型），平移/拖动节点进行中抓紧，编辑框选进行中准星 */
+.graph-canvas {
   cursor: default;
+  touch-action: none;
 }
 
-.graph-canvas .react-flow__pane:active {
+.graph-canvas.is-panning,
+.graph-canvas.is-dragging {
   cursor: grabbing;
 }
 
-.graph-canvas .react-flow__node {
-  cursor: default;
-}
-
-/* 编辑模式：默认同为普通箭头，仅框选进行中（准星）与拖动节点时（抓紧）给状态反馈 */
-.graph-canvas.is-editable .react-flow__pane {
-  cursor: default;
-}
-
-.graph-canvas.is-editable .react-flow__pane:active {
+.graph-canvas.is-selecting {
   cursor: crosshair;
-}
-
-.graph-canvas.is-editable .react-flow__node {
-  cursor: default;
-}
-
-.graph-canvas.is-editable .react-flow__node:active,
-.graph-canvas.is-editable .react-flow__node.dragging {
-  cursor: grabbing;
-}
-
-/* React Flow 的画布光标实际由 pane 的 ::before 伪元素承载（浏览平移是 grab、编辑框选是 pointer），
-   上面的规则只改到元素本身，这里把伪元素与多选外框的默认光标一并改回普通箭头 */
-.graph-canvas .react-flow__pane::before,
-.graph-canvas .react-flow__pane.draggable::before,
-.graph-canvas .react-flow__pane.selection,
-.graph-canvas .react-flow__pane.selection::before,
-.graph-canvas .react-flow__node.selectable,
-.graph-canvas .react-flow__node.draggable,
-.graph-canvas .react-flow__nodesselection-rect {
-  cursor: default;
-}
-
-/* 实际平移/拖动进行中才给抓紧反馈 */
-.graph-canvas .react-flow__pane.dragging::before,
-.graph-canvas .react-flow__nodesselection-rect:active {
-  cursor: grabbing;
-}
-
-/* 框选进行中伪元素显示准星（与画布元素本身的 :active 规则保持一致） */
-.graph-canvas.is-editable .react-flow__pane:active::before {
-  cursor: crosshair;
-}
-
-/* 编辑模式左键框选的矩形与多选外框 */
-.graph-canvas .react-flow__selection {
-  background: var(--accent-hover);
-  border: 1px dashed var(--accent);
-}
-
-.graph-canvas .react-flow__nodesselection-rect {
-  background: var(--accent-hover);
-  border: 1px dashed var(--accent);
-}
-
-.graph-node {
-  position: relative;
-}
-
-/* 节点 SCI-FI HUD 芯片：六边形霓虹描边外壳（clip-path 切形、drop-shadow 沿轮廓发光，
-   颜色由 --node-fill 传入）+ 深色玻璃内芯 + 中心能量核 */
-.graph-node-circle {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
-  background: linear-gradient(
-    150deg,
-    color-mix(in srgb, var(--node-fill) 55%, white) 0%,
-    var(--node-fill) 48%,
-    color-mix(in srgb, var(--node-fill) 60%, black) 100%
-  );
-  filter:
-    drop-shadow(0 0 5px color-mix(in srgb, var(--node-fill) 55%, transparent))
-    drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45));
-  transition:
-    opacity 160ms ease,
-    transform 160ms ease,
-    filter 160ms ease;
-}
-
-/* 深色玻璃内芯：内缩一圈露出霓虹边框，叠加扫描线与中心辉光 */
-.graph-node-circle::before {
-  content: '';
-  position: absolute;
-  inset: 2px;
-  clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
-  background:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
-    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--node-fill) 42%, transparent), transparent 65%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(0, 0, 0, 0.42)),
-    color-mix(in srgb, var(--node-fill) 26%, #04090d);
-  pointer-events: none;
-}
-
-/* 中心能量核 */
-.graph-node-circle::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 26%;
-  height: 26%;
-  clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
-  background: radial-gradient(circle at 40% 35%, #ffffff, var(--node-fill) 78%);
-  filter: drop-shadow(0 0 3px var(--node-fill));
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-.graph-node:hover .graph-node-circle {
-  transform: scale(1.1);
-  filter:
-    drop-shadow(0 0 9px color-mix(in srgb, var(--node-fill) 85%, transparent))
-    drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45))
-    brightness(1.12);
-}
-
-/* 选中节点：霓虹强光晕 + 呼吸强弱 */
-.graph-node-circle.is-selected {
-  filter:
-    drop-shadow(0 0 4px var(--node-ring))
-    drop-shadow(0 0 14px color-mix(in srgb, var(--node-ring) 70%, transparent))
-    drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45));
-  animation: graph-node-pulse 2.2s ease-in-out infinite;
-}
-
-@keyframes graph-node-pulse {
-  0%,
-  100% {
-    filter:
-      drop-shadow(0 0 4px var(--node-ring))
-      drop-shadow(0 0 12px color-mix(in srgb, var(--node-ring) 60%, transparent))
-      drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45));
-  }
-  50% {
-    filter:
-      drop-shadow(0 0 6px var(--node-ring))
-      drop-shadow(0 0 20px color-mix(in srgb, var(--node-ring) 85%, transparent))
-      drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45))
-      brightness(1.18);
-  }
-}
-
-/* 选中节点外层 HUD 刻度环：缓慢旋转的虚线圆环 */
-.graph-node:has(.graph-node-circle.is-selected)::after {
-  content: '';
-  position: absolute;
-  inset: -8px;
-  border: 1px dashed var(--node-ring);
-  border-radius: 50%;
-  opacity: 0.75;
-  animation: graph-node-spin 16s linear infinite;
-  pointer-events: none;
-}
-
-@keyframes graph-node-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* 编辑模式下框选命中的节点用主题色强光提示 */
-.graph-canvas .react-flow__node.selected .graph-node-circle {
-  filter:
-    drop-shadow(0 0 4px var(--accent))
-    drop-shadow(0 0 11px color-mix(in srgb, var(--accent) 65%, transparent))
-    drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45));
-}
-
-/* 连线带一层淡淡的霓虹辉光，与节点呼应 */
-.graph-canvas .react-flow__edge path {
-  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent) 40%, transparent));
-}
-
-.graph-node-label {
-  position: absolute;
-  top: calc(100% + 3px);
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 8px;
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-  pointer-events: none;
-  /* 底色光晕描边，连线从文字后穿过时仍可读 */
-  text-shadow:
-    0 1px 3px var(--paper),
-    0 0 6px var(--paper);
-}
-
-.graph-node-label.is-selected {
-  font-weight: 700;
-  text-shadow:
-    0 0 8px color-mix(in srgb, var(--node-ring) 75%, transparent),
-    0 1px 3px var(--paper);
-}
-
-.graph-canvas .graph-node-handle {
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 1px;
-  height: 1px;
-  min-width: 0;
-  min-height: 0;
-  border: 0;
-  background: transparent;
-  opacity: 0;
-  pointer-events: none;
 }
 
 /* 课件面板浮在图谱上层，不参与布局、不压缩图谱视野 */

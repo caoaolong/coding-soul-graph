@@ -74,14 +74,9 @@ export function GraphEditorPanel({
   return (
     <aside className="editor-panel" aria-label={t.editorTitle}>
       <div className="editor-panel-head">
-        <div>
-          <p className="lesson-panel-kicker">{t.editMode}</p>
-          <h2>{t.editorTitle}</h2>
-        </div>
+        <p className="lesson-panel-kicker">{t.editMode}</p>
         {(dirtyGraph || dirtyLesson) && <span className="editor-dirty">{t.unsavedChanges}</span>}
       </div>
-      <p className="editor-note">{t.editorLocalOnly}</p>
-      <p className="editor-note">{t.editorDragHint}</p>
 
       <section className="editor-section">
         <div className="editor-row">

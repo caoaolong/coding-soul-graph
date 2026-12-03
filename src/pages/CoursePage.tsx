@@ -248,14 +248,10 @@ export function CoursePage() {
   return (
     <div className="page course-page">
       <div className="atmosphere atmosphere-course" aria-hidden="true" />
-      <SiteHeader eyebrow={course.title} />
-
-      <div className="course-toolbar">
-        <Link to="/" className="text-link">
-          {t.backToGallery}
-        </Link>
-        <div className="course-toolbar-right">
-          {EDITOR_ENABLED && (
+      <SiteHeader
+        eyebrow={course.title}
+        trailingControls={
+          EDITOR_ENABLED ? (
             <button
               type="button"
               className={`edit-toggle ${editMode ? 'is-on' : ''}`}
@@ -268,9 +264,14 @@ export function CoursePage() {
               </span>
               {t.editMode}
             </button>
-          )}
-          <p className="course-hint">{t.courseHint}</p>
-        </div>
+          ) : undefined
+        }
+      />
+
+      <div className="course-toolbar">
+        <Link to="/" className="text-link">
+          {t.backToGallery}
+        </Link>
       </div>
 
       <div className="course-stage">

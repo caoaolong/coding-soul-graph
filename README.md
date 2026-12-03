@@ -76,5 +76,5 @@ lessons/*.md       # 课件，文件名对应节点的 lesson 字段
 
 - React + Vite + TypeScript
 - React Router
-- React Flow（@xyflow/react，DOM 渲染图谱）
+- PixiJS（WebGL/GPU 渲染图谱，自研交互层）
 - react-markdown + remark-gfm

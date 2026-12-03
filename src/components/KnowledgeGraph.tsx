@@ -1,18 +1,5 @@
-import { memo, useCallback, useEffect, useMemo, useRef, type CSSProperties } from 'react'
-import {
-  Handle,
-  Position,
-  ReactFlow,
-  ReactFlowProvider,
-  SelectionMode,
-  useEdgesState,
-  useNodesState,
-  useReactFlow,
-  type Edge,
-  type Node,
-  type NodeProps,
-} from '@xyflow/react'
-import '@xyflow/react/dist/style.css'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Application, Color, Container, Graphics, Text, TextStyle } from 'pixi.js'
 import type { CourseGraph, NodeVariant } from '../types/course'
 import { fallbackPosition, hasPosition } from '../lib/graphLayout'
 import { usePreferences, type ResolvedTheme } from '../lib/PreferencesContext'
@@ -27,20 +14,6 @@ interface KnowledgeGraphProps {
   /** 新建节点后的聚焦请求（key 每次递增触发一次平滑居中，普通点选不传不触发） */
   focusRequest?: { nodeId: string; key: number } | null
 }
-
-interface CourseNodeData extends Record<string, unknown> {
-  label: string
-  /** 节点直径（世界坐标，随连线数增大） */
-  diameter: number
-  fill: string
-  ring: boolean
-  ringColor: string
-  labelColor: string
-  dimmed: boolean
-}
-
-type CourseNodeType = Node<CourseNodeData, 'course'>
-type CourseEdgeType = Edge
 
 const graphPalettes: Record<
   ResolvedTheme,
@@ -91,237 +64,705 @@ const graphPalettes: Record<
   },
 }
 
-/** 自定义节点：六边形 HUD 芯片（大小随连线数）+ 下方文字标签；锚点放在中心，连线从中心进出被芯片盖住 */
-const CourseNode = memo(function CourseNode({ data }: NodeProps<CourseNodeType>) {
-  return (
-    <div
-      className="graph-node"
-      role="button"
-      aria-label={data.label}
-      style={
-        {
-          width: data.diameter,
-          height: data.diameter,
-          opacity: data.dimmed ? 0.55 : 1,
-          '--node-fill': data.fill,
-          '--node-ring': data.ringColor,
-        } as CSSProperties
-      }
-    >
-      <Handle type="target" position={Position.Top} className="graph-node-handle" />
-      <div className={`graph-node-circle${data.ring ? ' is-selected' : ''}`} />
-      <div
-        className={`graph-node-label${data.ring ? ' is-selected' : ''}`}
-        style={{ color: data.labelColor }}
-      >
-        {data.label}
-      </div>
-      <Handle type="source" position={Position.Bottom} className="graph-node-handle" />
-    </div>
-  )
-})
+// 编辑框选与连线辉光用的主题色（与全站 --accent 保持一致）
+const ACCENTS: Record<ResolvedTheme, string> = { light: '#0f766e', dark: '#2dd4bf' }
 
-const nodeTypes = { course: CourseNode }
+interface NodeModel {
+  id: string
+  x: number
+  y: number
+  radius: number
+}
 
-function KnowledgeGraphInner({ graph, selectedId, onSelect, editable = false, onNodeMove, focusRequest }: KnowledgeGraphProps) {
+/** CSS 颜色（含 rgba）拆成 Pixi 的数值色 + 不透明度 */
+function cssColor(css: string): { color: number; alpha: number } {
+  const c = new Color(css)
+  return { color: c.toNumber(), alpha: c.alpha }
+}
+
+/** 两个 CSS 颜色按比例混合，返回 Pixi 数值色 */
+function mixColor(a: string, b: string, t: number): number {
+  const ca = new Color(a).toArray()
+  const cb = new Color(b).toArray()
+  return new Color([
+    ca[0] + (cb[0] - ca[0]) * t,
+    ca[1] + (cb[1] - ca[1]) * t,
+    ca[2] + (cb[2] - ca[2]) * t,
+    1,
+  ]).toNumber()
+}
+
+/** 在 Graphics 上画尖顶六边形路径（SCI-FI 芯片轮廓），圆心在原点 */
+function hexPath(g: Graphics, radius: number) {
+  for (let i = 0; i < 6; i += 1) {
+    const angle = ((60 * i - 90) * Math.PI) / 180
+    const px = Math.cos(angle) * radius
+    const py = Math.sin(angle) * radius
+    if (i === 0) g.moveTo(px, py)
+    else g.lineTo(px, py)
+  }
+  g.closePath()
+}
+
+interface ViewState {
+  x: number
+  y: number
+  zoom: number
+}
+
+interface DragItem {
+  startX: number
+  startY: number
+}
+
+type InteractionMode = 'idle' | 'pan' | 'pinch' | 'dragNodes' | 'boxSelect'
+
+const MIN_ZOOM = 0.1
+const MAX_ZOOM = 3
+const CLICK_THRESHOLD = 5
+
+export function KnowledgeGraph({ graph, selectedId, onSelect, editable = false, onNodeMove, focusRequest }: KnowledgeGraphProps) {
   const { resolvedTheme } = usePreferences()
   const palette = graphPalettes[resolvedTheme]
-  const { fitView, setCenter, getZoom } = useReactFlow()
 
-  const neighborIds = useMemo(() => {
-    const set = new Set<string>()
-    if (!selectedId) return set
+  const containerRef = useRef<HTMLDivElement>(null)
+  const appRef = useRef<Application | null>(null)
+  const worldRef = useRef<Container | null>(null)
+  const edgeGraphicsRef = useRef<Graphics | null>(null)
+  const nodeLayerRef = useRef<Container | null>(null)
+  const overlayRef = useRef<Graphics | null>(null)
+  const nodeViewsRef = useRef(new Map<string, Container>())
+  const modelsRef = useRef(new Map<string, NodeModel>())
+  const modelOrderRef = useRef<string[]>([])
+  const ringsRef = useRef<Container[]>([])
+  const pulseRef = useRef<Graphics[]>([])
+  const viewRef = useRef<ViewState>({ x: 0, y: 0, zoom: 1 })
+  const tweenRef = useRef<{ from: ViewState; to: ViewState; start: number; duration: number } | null>(null)
+  const multiSelectedRef = useRef<ReadonlySet<string>>(new Set())
+  const fittedFirstIdRef = useRef('')
+  const [ready, setReady] = useState(false)
 
-    set.add(selectedId)
-    for (const link of graph.links) {
-      if (link.source === selectedId) set.add(link.target)
-      if (link.target === selectedId) set.add(link.source)
-    }
-    return set
-  }, [graph.links, selectedId])
+  // 事件回调在 Pixi 初始化时只绑定一次，最新 props 统一从 ref 读，避免反复解绑
+  const propsRef = useRef({ graph, selectedId, editable, onSelect, onNodeMove, palette, resolvedTheme })
+  propsRef.current = { graph, selectedId, editable, onSelect, onNodeMove, palette, resolvedTheme }
+  const buildSceneRef = useRef<() => void>(() => {})
 
-  // 节点度数：与之相连的边数（无向计数），用于按连接数决定节点大小
-  const degreeMap = useMemo(() => {
-    const map = new Map<string, number>()
-    for (const node of graph.nodes) map.set(node.id, 0)
-    for (const link of graph.links) {
-      if (link.source === link.target) continue
-      map.set(link.source, (map.get(link.source) ?? 0) + 1)
-      map.set(link.target, (map.get(link.target) ?? 0) + 1)
-    }
-    return map
-  }, [graph.links, graph.nodes])
+  const applyView = useCallback(() => {
+    const world = worldRef.current
+    if (!world) return
+    const { x, y, zoom } = viewRef.current
+    world.position.set(x, y)
+    world.scale.set(zoom)
+  }, [])
 
-  // 连线越多节点越大；线性缩放保证差异一眼可见，对极端枢纽封顶，选中时再略放大
-  const nodeRadius = useCallback(
-    (id: string, isSelected: boolean) => {
-      const degree = degreeMap.get(id) ?? 0
-      const base = 8 + Math.min(degree, 10) * 2
-      return isSelected ? base + 2 : base
+  const startTween = useCallback(
+    (to: ViewState, duration: number) => {
+      tweenRef.current = { from: { ...viewRef.current }, to, start: performance.now(), duration }
     },
-    [degreeMap],
+    [],
   )
 
-  // 框选出的多选集合由 React Flow 内部维护，这里用 ref 记住以便重建节点数据时不丢选中态
-  const multiSelectedIdsRef = useRef<ReadonlySet<string>>(new Set())
-
-  const buildNodes = useCallback((): CourseNodeType[] => {
-    return graph.nodes.map((node, index) => {
-      const isSelected = selectedId === node.id
-      const radius = nodeRadius(node.id, isSelected)
-      const center = hasPosition(node)
-        ? { x: node.x!, y: node.y! }
-        : fallbackPosition(index, graph.nodes.length)
-      const isActive = !selectedId || neighborIds.has(node.id)
-      const variant: NodeVariant = node.variant
-      const fill = !isActive
-        ? palette.nodeInactive
-        : isSelected
-          ? palette.variants[variant].selected
-          : palette.variants[variant].active
-      return {
-        id: node.id,
-        type: 'course',
-        // React Flow 的 position 是节点左上角，我们保存的是圆心坐标，这里做换算
-        position: { x: center.x - radius, y: center.y - radius },
-        // 显式给宽高，适配视野时不必等 DOM 测量完成
-        width: radius * 2,
-        height: radius * 2,
-        draggable: editable,
-        selectable: editable,
-        selected: editable && multiSelectedIdsRef.current.has(node.id),
-        data: {
-          label: node.label || node.id,
-          diameter: radius * 2,
-          fill,
-          ring: isSelected,
-          ringColor: palette.nodeRing,
-          labelColor: isActive ? palette.labelActive : palette.labelInactive,
-          dimmed: !isActive,
-        },
+  const fitView = useCallback(
+    (animate: boolean) => {
+      const app = appRef.current
+      if (!app || modelsRef.current.size === 0) return
+      let minX = Infinity
+      let minY = Infinity
+      let maxX = -Infinity
+      let maxY = -Infinity
+      for (const model of modelsRef.current.values()) {
+        minX = Math.min(minX, model.x - model.radius - 10)
+        maxX = Math.max(maxX, model.x + model.radius + 10)
+        minY = Math.min(minY, model.y - model.radius - 10)
+        // 底部多留给节点下方的文字标签
+        maxY = Math.max(maxY, model.y + model.radius + 26)
       }
-    })
-  }, [editable, graph.nodes, neighborIds, nodeRadius, palette, selectedId])
+      const width = app.screen.width
+      const height = app.screen.height
+      const padLeft = width * 0.05
+      const padRight = width * 0.05
+      const padTop = height * 0.05
+      const padBottom = height * 0.12
+      const zoom = Math.min(
+        MAX_ZOOM,
+        Math.max(MIN_ZOOM, Math.min((width - padLeft - padRight) / (maxX - minX), (height - padTop - padBottom) / (maxY - minY))),
+      )
+      const centerX = (minX + maxX) / 2
+      const centerY = (minY + maxY) / 2
+      const to: ViewState = {
+        zoom,
+        x: padLeft + (width - padLeft - padRight) / 2 - centerX * zoom,
+        y: padTop + (height - padTop - padBottom) / 2 - centerY * zoom,
+      }
+      if (animate) startTween(to, 400)
+      else {
+        viewRef.current = to
+        applyView()
+      }
+    },
+    [applyView, startTween],
+  )
+  const fitViewRef = useRef(fitView)
+  fitViewRef.current = fitView
 
-  const buildEdges = useCallback((): CourseEdgeType[] => {
-    return graph.links.map((link, index) => {
+  /** 按当前模型位置重画全部连线（拖动节点时逐帧调用，线条数少开销可忽略） */
+  const drawEdges = useCallback(() => {
+    const g = edgeGraphicsRef.current
+    if (!g) return
+    const { graph: currentGraph, selectedId: currentSelected, palette: currentPalette } = propsRef.current
+    const models = modelsRef.current
+    const neighborIds = new Set<string>()
+    if (currentSelected) {
+      neighborIds.add(currentSelected)
+      for (const link of currentGraph.links) {
+        if (link.source === currentSelected) neighborIds.add(link.target)
+        if (link.target === currentSelected) neighborIds.add(link.source)
+      }
+    }
+    g.clear()
+    for (const link of currentGraph.links) {
+      const source = models.get(link.source)
+      const target = models.get(link.target)
+      if (!source || !target) continue
       const active =
-        !selectedId ||
-        (link.source === selectedId && neighborIds.has(link.target)) ||
-        (link.target === selectedId && neighborIds.has(link.source))
-      return {
-        id: `${link.source}->${link.target}-${index}`,
-        source: link.source,
-        target: link.target,
-        type: 'straight',
-        style: {
-          stroke: !selectedId ? palette.linkDefault : active ? palette.linkActive : palette.linkInactive,
-          strokeWidth: !selectedId ? 1 : active ? 1.6 : 0.6,
-        },
+        !currentSelected ||
+        (link.source === currentSelected && neighborIds.has(link.target)) ||
+        (link.target === currentSelected && neighborIds.has(link.source))
+      const css = !currentSelected ? currentPalette.linkDefault : active ? currentPalette.linkActive : currentPalette.linkInactive
+      const { color, alpha } = cssColor(css)
+      const width = !currentSelected ? 1 : active ? 1.6 : 0.6
+      // 先垫一层宽而淡的辉光，再画主线，模拟霓虹光晕（不用滤镜，保证 GPU 渲染流畅）
+      if (active) {
+        g.moveTo(source.x, source.y)
+        g.lineTo(target.x, target.y)
+        g.stroke({ color, width: width + 3.5, alpha: alpha * 0.18 })
       }
+      g.moveTo(source.x, source.y)
+      g.lineTo(target.x, target.y)
+      g.stroke({ color, width, alpha })
+    }
+  }, [])
+
+  /** 按 props 全量重建节点与连线（数据/选中/主题变化时；拖动中不触发） */
+  const buildScene = useCallback(() => {
+    const nodeLayer = nodeLayerRef.current
+    if (!nodeLayer) return
+    const { graph: currentGraph, selectedId: currentSelected, palette: currentPalette, resolvedTheme: theme } = propsRef.current
+    const accent = ACCENTS[theme]
+
+    const neighborIds = new Set<string>()
+    if (currentSelected) {
+      neighborIds.add(currentSelected)
+      for (const link of currentGraph.links) {
+        if (link.source === currentSelected) neighborIds.add(link.target)
+        if (link.target === currentSelected) neighborIds.add(link.source)
+      }
+    }
+    const degreeMap = new Map<string, number>()
+    for (const node of currentGraph.nodes) degreeMap.set(node.id, 0)
+    for (const link of currentGraph.links) {
+      if (link.source === link.target) continue
+      degreeMap.set(link.source, (degreeMap.get(link.source) ?? 0) + 1)
+      degreeMap.set(link.target, (degreeMap.get(link.target) ?? 0) + 1)
+    }
+
+    // 清掉旧节点视图
+    for (const child of nodeLayer.removeChildren()) child.destroy({ children: true })
+    nodeViewsRef.current.clear()
+    modelsRef.current.clear()
+    modelOrderRef.current = []
+    ringsRef.current = []
+    pulseRef.current = []
+
+    currentGraph.nodes.forEach((node, index) => {
+      const isSelected = currentSelected === node.id
+      const degree = degreeMap.get(node.id) ?? 0
+      // 连线越多节点越大；线性缩放保证差异一眼可见，对极端枢纽封顶，选中时再略放大
+      const radius = 8 + Math.min(degree, 10) * 2 + (isSelected ? 2 : 0)
+      const center = hasPosition(node) ? { x: node.x!, y: node.y! } : fallbackPosition(index, currentGraph.nodes.length)
+      const isActive = !currentSelected || neighborIds.has(node.id)
+      const variant: NodeVariant = node.variant
+      const fillCss = !isActive
+        ? currentPalette.nodeInactive
+        : isSelected
+          ? currentPalette.variants[variant].selected
+          : currentPalette.variants[variant].active
+      const { color: fillColor, alpha: fillAlpha } = cssColor(fillCss)
+
+      const model: NodeModel = { id: node.id, x: center.x, y: center.y, radius }
+      modelsRef.current.set(node.id, model)
+      modelOrderRef.current.push(node.id)
+
+      const root = new Container()
+      root.position.set(center.x, center.y)
+      root.alpha = isActive ? 1 : 0.55
+
+      // 辉光层：放大的半透明六边形垫底模拟光晕，避免使用 GPU 滤镜
+      const glow = new Graphics()
+      hexPath(glow, radius * 1.3)
+      glow.fill({ color: fillColor, alpha: 0.14 })
+      root.addChild(glow)
+      if (isSelected) pulseRef.current.push(glow)
+
+      // 霓虹描边外壳
+      const shell = new Graphics()
+      hexPath(shell, radius)
+      shell.fill({ color: fillColor, alpha: fillAlpha })
+      root.addChild(shell)
+
+      // 深色玻璃内芯，内缩一圈露出霓虹边
+      const inner = new Graphics()
+      hexPath(inner, Math.max(radius - 2, 1))
+      inner.fill({ color: mixColor(fillCss, '#04090d', 0.74), alpha: 1 })
+      root.addChild(inner)
+
+      // 内芯辉光与中心能量核
+      const coreGlow = new Graphics()
+      hexPath(coreGlow, radius * 0.55)
+      coreGlow.fill({ color: fillColor, alpha: 0.3 })
+      root.addChild(coreGlow)
+      const core = new Graphics()
+      hexPath(core, radius * 0.26)
+      core.fill({ color: mixColor(fillCss, '#ffffff', 0.72), alpha: 1 })
+      root.addChild(core)
+      const coreDot = new Graphics()
+      hexPath(coreDot, radius * 0.11)
+      coreDot.fill({ color: 0xffffff, alpha: 0.95 })
+      root.addChild(coreDot)
+
+      const isMultiSelected = multiSelectedRef.current.has(node.id)
+      if (isSelected) {
+        // 选中节点外层 HUD 刻度环：短刻度线围成一圈，ticker 里缓慢旋转
+        const ring = new Container()
+        const ringGraphics = new Graphics()
+        ringGraphics.circle(0, 0, radius + 6)
+        ringGraphics.stroke({ color: cssColor(currentPalette.nodeRing).color, width: 1, alpha: 0.55 })
+        for (let i = 0; i < 28; i += 1) {
+          const angle = ((360 / 28) * i * Math.PI) / 180
+          const innerR = radius + 8
+          const outerR = radius + (i % 7 === 0 ? 13 : 10.5)
+          ringGraphics.moveTo(Math.cos(angle) * innerR, Math.sin(angle) * innerR)
+          ringGraphics.lineTo(Math.cos(angle) * outerR, Math.sin(angle) * outerR)
+        }
+        ringGraphics.stroke({ color: cssColor(currentPalette.nodeRing).color, width: 1.2, alpha: 0.85 })
+        ring.addChild(ringGraphics)
+        root.addChild(ring)
+        ringsRef.current.push(ring)
+      } else if (isMultiSelected) {
+        // 编辑模式框选命中：主题色圆环提示（与浏览选中的青色刻度环区分）
+        const ringGraphics = new Graphics()
+        ringGraphics.circle(0, 0, radius + 4)
+        ringGraphics.stroke({ color: cssColor(accent).color, width: 1.6, alpha: 0.9 })
+        root.addChild(ringGraphics)
+      }
+
+      // 文字标签：节点下方居中，随画布一起缩放，与旧版保持一致
+      const label = new Text({
+        text: node.label || node.id,
+        style: new TextStyle({
+          fontFamily: 'system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
+          fontSize: 11,
+          fill: cssColor(isActive ? currentPalette.labelActive : currentPalette.labelInactive).color,
+          fontWeight: isSelected ? '700' : '500',
+          letterSpacing: 0.6,
+        }),
+        resolution: Math.max(window.devicePixelRatio || 1, 2),
+      })
+      label.anchor.set(0.5, 0)
+      label.position.set(0, radius + 5)
+      root.addChild(label)
+
+      nodeLayer.addChild(root)
+      nodeViewsRef.current.set(node.id, root)
     })
-  }, [graph.links, neighborIds, palette, selectedId])
 
-  const [nodes, setNodes, onNodesChange] = useNodesState<CourseNodeType>([])
-  const [edges, setEdges, onEdgesChange] = useEdgesState<CourseEdgeType>([])
+    drawEdges()
+  }, [drawEdges])
+  buildSceneRef.current = buildScene
 
-  // 图谱、选中态或主题变化时同步节点与边；拖动过程中父级数据不变，不会触发重建
+  // Pixi 应用初始化（WebGL）：StrictMode 下 effect 会跑两遍，异步 init 需防竞态
   useEffect(() => {
-    setNodes(buildNodes())
-  }, [buildNodes, setNodes])
+    const container = containerRef.current
+    if (!container) return
+    let cancelled = false
+    const app = new Application()
 
+    const interaction = {
+      mode: 'idle' as InteractionMode,
+      pointers: new Map<number, { x: number; y: number }>(),
+      startScreen: { x: 0, y: 0 },
+      startView: { x: 0, y: 0 },
+      downButton: 0,
+      downNodeId: null as string | null,
+      dragItems: new Map<string, DragItem>(),
+      boxEndScreen: { x: 0, y: 0 },
+      pinchStartDist: 0,
+      pinchStartZoom: 1,
+      pinchStartView: { x: 0, y: 0 },
+      pinchMidWorld: { x: 0, y: 0 },
+    }
+
+    const setCursorClass = (name: 'is-panning' | 'is-dragging' | 'is-selecting' | null) => {
+      container.classList.remove('is-panning', 'is-dragging', 'is-selecting')
+      if (name) container.classList.add(name)
+    }
+
+    const screenPos = (event: PointerEvent) => {
+      const rect = container.getBoundingClientRect()
+      return { x: event.clientX - rect.left, y: event.clientY - rect.top }
+    }
+    const toWorld = (screen: { x: number; y: number }) => {
+      const { x, y, zoom } = viewRef.current
+      return { x: (screen.x - x) / zoom, y: (screen.y - y) / zoom }
+    }
+    const hitNode = (world: { x: number; y: number }): string | null => {
+      const order = modelOrderRef.current
+      for (let i = order.length - 1; i >= 0; i -= 1) {
+        const model = modelsRef.current.get(order[i])
+        if (!model) continue
+        const dx = world.x - model.x
+        const dy = world.y - model.y
+        if (dx * dx + dy * dy <= model.radius * model.radius) return model.id
+      }
+      return null
+    }
+
+    const drawBox = (from: { x: number; y: number }, to: { x: number; y: number }) => {
+      const overlay = overlayRef.current
+      if (!overlay) return
+      const { resolvedTheme: theme } = propsRef.current
+      const { color } = cssColor(ACCENTS[theme])
+      overlay.clear()
+      overlay
+        .rect(Math.min(from.x, to.x), Math.min(from.y, to.y), Math.abs(to.x - from.x), Math.abs(to.y - from.y))
+        .fill({ color, alpha: 0.08 })
+        .stroke({ color, width: 1, alpha: 0.85 })
+    }
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (!appRef.current) return
+      tweenRef.current = null
+      const screen = screenPos(event)
+      interaction.pointers.set(event.pointerId, screen)
+      try {
+        container.setPointerCapture(event.pointerId)
+      } catch {
+        // 指针已释放等极少数情况下捕获会失败，不影响后续拖动逻辑
+      }
+
+      if (interaction.pointers.size === 2) {
+        // 双指捏合缩放：记录起始距离与中点对应的世界坐标
+        const [a, b] = [...interaction.pointers.values()]
+        interaction.mode = 'pinch'
+        interaction.pinchStartDist = Math.hypot(a.x - b.x, a.y - b.y) || 1
+        interaction.pinchStartZoom = viewRef.current.zoom
+        interaction.pinchStartView = { x: viewRef.current.x, y: viewRef.current.y }
+        const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+        interaction.pinchMidWorld = {
+          x: (mid.x - interaction.pinchStartView.x) / interaction.pinchStartZoom,
+          y: (mid.y - interaction.pinchStartView.y) / interaction.pinchStartZoom,
+        }
+        setCursorClass(null)
+        return
+      }
+
+      interaction.startScreen = screen
+      interaction.startView = { x: viewRef.current.x, y: viewRef.current.y }
+      interaction.downButton = event.button
+      const { editable: isEditable } = propsRef.current
+      const world = toWorld(screen)
+      interaction.downNodeId = hitNode(world)
+
+      if (event.button === 1) {
+        // 中键：两种模式都平移画布
+        event.preventDefault()
+        interaction.mode = 'pan'
+        setCursorClass('is-panning')
+        return
+      }
+      if (event.button !== 0) return
+
+      if (isEditable) {
+        if (interaction.downNodeId) {
+          // 在已框选集合内按下则整组拖动，否则只拖当前节点
+          const ids = multiSelectedRef.current.has(interaction.downNodeId)
+            ? [...multiSelectedRef.current]
+            : [interaction.downNodeId]
+          interaction.dragItems = new Map(
+            ids
+              .map((id) => {
+                const model = modelsRef.current.get(id)
+                return model ? ([id, { startX: model.x, startY: model.y }] as [string, DragItem]) : null
+              })
+              .filter((item): item is [string, DragItem] => item !== null),
+          )
+          interaction.mode = 'dragNodes'
+          setCursorClass('is-dragging')
+        } else {
+          interaction.mode = 'boxSelect'
+          interaction.boxEndScreen = screen
+          setCursorClass('is-selecting')
+        }
+      } else {
+        interaction.mode = 'pan'
+        setCursorClass('is-panning')
+      }
+    }
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (!appRef.current || interaction.mode === 'idle') return
+      const screen = screenPos(event)
+      interaction.pointers.set(event.pointerId, screen)
+      const dx = screen.x - interaction.startScreen.x
+      const dy = screen.y - interaction.startScreen.y
+
+      if (interaction.mode === 'pinch' && interaction.pointers.size === 2) {
+        const [a, b] = [...interaction.pointers.values()]
+        const dist = Math.hypot(a.x - b.x, a.y - b.y) || 1
+        const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, (interaction.pinchStartZoom * dist) / interaction.pinchStartDist))
+        const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+        viewRef.current = {
+          zoom,
+          x: mid.x - interaction.pinchMidWorld.x * zoom,
+          y: mid.y - interaction.pinchMidWorld.y * zoom,
+        }
+        applyView()
+        return
+      }
+
+      if (interaction.mode === 'pan') {
+        viewRef.current = { ...viewRef.current, x: interaction.startView.x + dx, y: interaction.startView.y + dy }
+        applyView()
+      } else if (interaction.mode === 'dragNodes') {
+        const { zoom } = viewRef.current
+        const worldDx = dx / zoom
+        const worldDy = dy / zoom
+        for (const [id, item] of interaction.dragItems) {
+          const model = modelsRef.current.get(id)
+          const view = nodeViewsRef.current.get(id)
+          if (!model || !view) continue
+          model.x = item.startX + worldDx
+          model.y = item.startY + worldDy
+          view.position.set(model.x, model.y)
+        }
+        if (interaction.dragItems.size > 0) drawEdges()
+      } else if (interaction.mode === 'boxSelect') {
+        interaction.boxEndScreen = screen
+        drawBox(interaction.startScreen, screen)
+      }
+    }
+
+    const finishPointer = (event: PointerEvent, cancelledEvent: boolean) => {
+      if (!appRef.current) return
+      const wasMode = interaction.mode
+      interaction.pointers.delete(event.pointerId)
+      if (interaction.pointers.size > 0) return
+      interaction.mode = 'idle'
+      setCursorClass(null)
+      overlayRef.current?.clear()
+
+      const { onSelect: select, onNodeMove: moveNode, selectedId: currentSelected } = propsRef.current
+      const screen = screenPos(event)
+      const moved = Math.hypot(screen.x - interaction.startScreen.x, screen.y - interaction.startScreen.y)
+
+      if (cancelledEvent) {
+        // 指针取消时把拖动中的节点回滚到起点，避免半途状态被提交
+        if (wasMode === 'dragNodes') {
+          for (const [id, item] of interaction.dragItems) {
+            const model = modelsRef.current.get(id)
+            const view = nodeViewsRef.current.get(id)
+            if (!model || !view) continue
+            model.x = item.startX
+            model.y = item.startY
+            view.position.set(model.x, model.y)
+          }
+          drawEdges()
+        }
+        interaction.dragItems.clear()
+        return
+      }
+
+      if (wasMode === 'pan') {
+        // 位移很小且是左键按下才算点击：命中节点则切换选中，空白处取消选中（中键平移不算点击）
+        if (moved <= CLICK_THRESHOLD && interaction.downButton === 0) {
+          const upNodeId = hitNode(toWorld(screen))
+          if (upNodeId) select(currentSelected === upNodeId ? null : upNodeId)
+          else select(null)
+        }
+      } else if (wasMode === 'dragNodes') {
+        if (moved <= CLICK_THRESHOLD) {
+          // 编辑模式点选节点：更新单选，并把框选集合收为该节点
+          const id = interaction.downNodeId
+          if (id) {
+            select(currentSelected === id ? null : id)
+            multiSelectedRef.current = new Set([id])
+            buildSceneRef.current()
+          }
+        } else {
+          // 松手时把整组节点的圆心坐标逐个提交草稿
+          for (const [id] of interaction.dragItems) {
+            const model = modelsRef.current.get(id)
+            if (model) moveNode?.(id, Math.round(model.x), Math.round(model.y))
+          }
+        }
+        interaction.dragItems.clear()
+      } else if (wasMode === 'boxSelect') {
+        if (moved <= CLICK_THRESHOLD) {
+          // 点击空白处：取消选中并清空框选
+          select(null)
+          if (multiSelectedRef.current.size > 0) {
+            multiSelectedRef.current = new Set()
+            buildSceneRef.current()
+          }
+        } else {
+          // 框选（相交即选中）：节点圆与矩形相交就算命中；终点以松手位置为准，不依赖最后一帧 move
+          interaction.boxEndScreen = screen
+          const from = toWorld(interaction.startScreen)
+          const to = toWorld(interaction.boxEndScreen)
+          const left = Math.min(from.x, to.x)
+          const right = Math.max(from.x, to.x)
+          const top = Math.min(from.y, to.y)
+          const bottom = Math.max(from.y, to.y)
+          const picked = new Set<string>()
+          for (const model of modelsRef.current.values()) {
+            const closestX = Math.max(left, Math.min(model.x, right))
+            const closestY = Math.max(top, Math.min(model.y, bottom))
+            const distX = model.x - closestX
+            const distY = model.y - closestY
+            if (distX * distX + distY * distY <= model.radius * model.radius) picked.add(model.id)
+          }
+          multiSelectedRef.current = picked
+          buildSceneRef.current()
+        }
+      }
+      interaction.downNodeId = null
+    }
+
+    const onPointerUp = (event: PointerEvent) => finishPointer(event, false)
+    const onPointerCancel = (event: PointerEvent) => finishPointer(event, true)
+
+    const onWheel = (event: WheelEvent) => {
+      if (!appRef.current) return
+      event.preventDefault()
+      tweenRef.current = null
+      const rect = container.getBoundingClientRect()
+      const screen = { x: event.clientX - rect.left, y: event.clientY - rect.top }
+      const { x, y, zoom } = viewRef.current
+      const world = { x: (screen.x - x) / zoom, y: (screen.y - y) / zoom }
+      const nextZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom * Math.exp(-event.deltaY * 0.0015)))
+      viewRef.current = { zoom: nextZoom, x: screen.x - world.x * nextZoom, y: screen.y - world.y * nextZoom }
+      applyView()
+    }
+
+    container.addEventListener('pointerdown', onPointerDown)
+    container.addEventListener('pointermove', onPointerMove)
+    container.addEventListener('pointerup', onPointerUp)
+    container.addEventListener('pointercancel', onPointerCancel)
+    container.addEventListener('wheel', onWheel, { passive: false })
+
+    void (async () => {
+      await app.init({
+        resizeTo: container,
+        antialias: true,
+        backgroundAlpha: 0,
+        resolution: window.devicePixelRatio || 1,
+        autoDensity: true,
+      })
+      if (cancelled) {
+        app.destroy(true)
+        return
+      }
+      container.appendChild(app.canvas)
+      const world = new Container()
+      const edgeGraphics = new Graphics()
+      const nodeLayer = new Container()
+      const overlay = new Graphics()
+      world.addChild(edgeGraphics, nodeLayer)
+      app.stage.addChild(world, overlay)
+      appRef.current = app
+      worldRef.current = world
+      edgeGraphicsRef.current = edgeGraphics
+      nodeLayerRef.current = nodeLayer
+      overlayRef.current = overlay
+      applyView()
+
+      app.ticker.add((time) => {
+        // 选中刻度环旋转、选中辉光呼吸
+        for (const ring of ringsRef.current) ring.rotation += time.deltaTime * 0.0035
+        if (pulseRef.current.length > 0) {
+          const alpha = 0.13 + 0.05 * Math.sin(performance.now() / 480)
+          for (const glow of pulseRef.current) glow.alpha = alpha
+        }
+        // 视野补间（适配视野 / 聚焦新节点）
+        const tween = tweenRef.current
+        if (tween) {
+          const raw = Math.min((performance.now() - tween.start) / tween.duration, 1)
+          const eased = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2
+          viewRef.current = {
+            x: tween.from.x + (tween.to.x - tween.from.x) * eased,
+            y: tween.from.y + (tween.to.y - tween.from.y) * eased,
+            zoom: tween.from.zoom + (tween.to.zoom - tween.from.zoom) * eased,
+          }
+          applyView()
+          if (raw >= 1) tweenRef.current = null
+        }
+      })
+      setReady(true)
+    })()
+
+    return () => {
+      cancelled = true
+      container.removeEventListener('pointerdown', onPointerDown)
+      container.removeEventListener('pointermove', onPointerMove)
+      container.removeEventListener('pointerup', onPointerUp)
+      container.removeEventListener('pointercancel', onPointerCancel)
+      container.removeEventListener('wheel', onWheel)
+      if (appRef.current) {
+        app.destroy(true)
+        appRef.current = null
+        worldRef.current = null
+        edgeGraphicsRef.current = null
+        nodeLayerRef.current = null
+        overlayRef.current = null
+      }
+      setReady(false)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // 数据、选中态、主题变化时重建场景；退出编辑模式时清掉框选集合
+  // buildScene 本身身份稳定（内部读 propsRef 取最新值），这里必须显式依赖图谱与选中态才会重跑
   useEffect(() => {
-    setEdges(buildEdges())
-  }, [buildEdges, setEdges])
+    if (!ready) return
+    if (!editable) multiSelectedRef.current = new Set()
+    buildScene()
+  }, [ready, buildScene, editable, graph, selectedId, palette])
+
+  // 只在切换课程（首个节点变化）时适配一次视野；编辑新增/删除节点不重适配，避免抢掉新建聚焦且画面跳动
+  useEffect(() => {
+    if (!ready) return
+    const firstId = graph.nodes[0]?.id ?? ''
+    if (!firstId || firstId === fittedFirstIdRef.current) return
+    fittedFirstIdRef.current = firstId
+    const timer = window.setTimeout(() => fitViewRef.current(true), 60)
+    return () => window.clearTimeout(timer)
+  }, [ready, graph.nodes])
 
   // 新建节点后把视野平滑聚焦到新节点：只响应创建请求，普通点选节点不移动视野
   useEffect(() => {
-    if (!focusRequest) return
-    const index = graph.nodes.findIndex((node) => node.id === focusRequest.nodeId)
-    if (index < 0) return
-    const node = graph.nodes[index]
-    const center = hasPosition(node)
-      ? { x: node.x!, y: node.y! }
-      : fallbackPosition(index, graph.nodes.length)
+    if (!ready || !focusRequest) return
     const timer = window.setTimeout(() => {
-      void setCenter(center.x, center.y, { zoom: getZoom(), duration: 500 })
+      const app = appRef.current
+      const model = modelsRef.current.get(focusRequest.nodeId)
+      if (!app || !model) return
+      const { zoom } = viewRef.current
+      startTween(
+        { zoom, x: app.screen.width / 2 - model.x * zoom, y: app.screen.height / 2 - model.y * zoom },
+        500,
+      )
     }, 60)
     return () => window.clearTimeout(timer)
-  }, [focusRequest, graph.nodes, getZoom, setCenter])
+  }, [ready, focusRequest, startTween])
 
-  // 只在切换课程（首个节点变化）时适配一次视野；编辑新增/删除节点不重适配，避免抢掉新建聚焦且画面跳动
-  const fittedSignatureRef = useRef('')
-  useEffect(() => {
-    const signature = graph.nodes[0]?.id ?? ''
-    if (!signature || signature === fittedSignatureRef.current) return
-    fittedSignatureRef.current = signature
-    const timer = window.setTimeout(() => {
-      // 本版本数字留白按像素算，必须用百分比字符串；底部多留给节点下方的文字标签
-      void fitView({ padding: { top: '5%', right: '5%', bottom: '12%', left: '5%' }, duration: 400 })
-    }, 60)
-    return () => window.clearTimeout(timer)
-  }, [fitView, graph.nodes])
-
-  return (
-    <div className={`graph-canvas${editable ? ' is-editable' : ''}`}>
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        nodeTypes={nodeTypes}
-        nodesDraggable={editable}
-        nodesConnectable={false}
-        // 编辑模式：左键拖动画布空白处框选多个节点，中键拖动平移画布；浏览模式：左键拖动平移画布
-        elementsSelectable={editable}
-        selectionOnDrag={editable}
-        selectionMode={SelectionMode.Partial}
-        panOnDrag={editable ? [1] : true}
-        zoomOnScroll
-        zoomOnPinch
-        preventScrolling
-        minZoom={0.1}
-        maxZoom={3}
-        fitView
-        fitViewOptions={{ padding: { top: '5%', right: '5%', bottom: '12%', left: '5%' } }}
-        deleteKeyCode={null}
-        onSelectionChange={({ nodes: selectedNodes }) => {
-          multiSelectedIdsRef.current = new Set(selectedNodes.map((node) => node.id))
-        }}
-        onNodeClick={(_, node) => onSelect(selectedId === node.id ? null : node.id)}
-        onPaneClick={() => onSelect(null)}
-        onNodeDragStop={(_, node, draggedNodes) => {
-          // 松手时把左上角坐标换算回圆心坐标再提交草稿；批量拖动时把整组节点一起提交
-          const targets = draggedNodes.length > 0 ? draggedNodes : [node]
-          for (const target of targets) {
-            const radius = (target.data?.diameter ?? 16) / 2
-            onNodeMove?.(
-              target.id,
-              Math.round(target.position.x + radius),
-              Math.round(target.position.y + radius),
-            )
-          }
-        }}
-        onSelectionDragStop={(_, draggedNodes) => {
-          // 拖动框选的选择框松手时，同样整组提交新坐标
-          for (const target of draggedNodes) {
-            const radius = (target.data?.diameter ?? 16) / 2
-            onNodeMove?.(
-              target.id,
-              Math.round(target.position.x + radius),
-              Math.round(target.position.y + radius),
-            )
-          }
-        }}
-      />
-    </div>
-  )
-}
-
-export function KnowledgeGraph(props: KnowledgeGraphProps) {
-  return (
-    <ReactFlowProvider>
-      <KnowledgeGraphInner {...props} />
-    </ReactFlowProvider>
-  )
+  return <div ref={containerRef} className={`graph-canvas${editable ? ' is-editable' : ''}`} />
 }
