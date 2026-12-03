@@ -1,12 +1,15 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { usePreferences } from '../lib/PreferencesContext'
 import { PreferenceControls } from './PreferenceControls'
 
 interface SiteHeaderProps {
   eyebrow?: string
+  /** 追加到偏好切换右侧的控件（如课程页的编辑模式开关），与主题/语言切换同一行 */
+  trailingControls?: ReactNode
 }
 
-export function SiteHeader({ eyebrow }: SiteHeaderProps) {
+export function SiteHeader({ eyebrow, trailingControls }: SiteHeaderProps) {
   const { t } = usePreferences()
 
   return (
@@ -19,7 +22,10 @@ export function SiteHeader({ eyebrow }: SiteHeaderProps) {
         </span>
       </Link>
 
-      <PreferenceControls />
+      <div className="site-header-controls">
+        <PreferenceControls />
+        {trailingControls}
+      </div>
     </header>
   )
 }
