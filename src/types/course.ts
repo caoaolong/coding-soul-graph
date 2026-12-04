@@ -25,6 +25,8 @@ export interface GraphLink {
   source: string
   target: string
   label?: string
+  /** 连线关联的课件：对应 lessons 下的 markdown 文件名（不含 .md），点选连线时展示 */
+  lesson?: string
 }
 
 export interface CourseGraph {

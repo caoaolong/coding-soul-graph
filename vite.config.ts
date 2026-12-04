@@ -24,6 +24,7 @@ interface IncomingGraphLink {
   source?: unknown
   target?: unknown
   label?: unknown
+  lesson?: unknown
 }
 
 function isLoopback(req: { socket?: { remoteAddress?: string } }): boolean {
@@ -50,7 +51,7 @@ function sendJson(res: { statusCode?: number; setHeader?: (k: string, v: string)
 
 const NODE_VARIANTS = new Set(['primary', 'success', 'warning', 'error', 'default', 'secondary'])
 
-function validateGraph(data: unknown): { nodes: Array<{ id: string; label: string; variant: string; lesson?: string; x?: number; y?: number }>; links: Array<{ source: string; target: string; label?: string }> } {
+function validateGraph(data: unknown): { nodes: Array<{ id: string; label: string; variant: string; lesson?: string; x?: number; y?: number }>; links: Array<{ source: string; target: string; label?: string; lesson?: string }> } {
   const graph = data as { nodes?: IncomingGraphNode[]; links?: IncomingGraphLink[] }
   if (!Array.isArray(graph.nodes) || !Array.isArray(graph.links)) throw new Error('图谱数据格式不正确')
 
@@ -81,10 +82,14 @@ function validateGraph(data: unknown): { nodes: Array<{ id: string; label: strin
     if (typeof link.source !== 'string' || typeof link.target !== 'string' || !ids.has(link.source) || !ids.has(link.target)) {
       throw new Error('连线端点必须是已存在的节点')
     }
+    if (link.lesson !== undefined && (typeof link.lesson !== 'string' || !SLUG_PATTERN.test(link.lesson))) {
+      throw new Error('连线的课件名不合法')
+    }
     return {
       source: link.source,
       target: link.target,
       ...(typeof link.label === 'string' ? { label: link.label } : {}),
+      ...(typeof link.lesson === 'string' ? { lesson: link.lesson } : {}),
     }
   })
 

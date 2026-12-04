@@ -614,6 +614,61 @@ html {
   cursor: not-allowed;
 }
 
+/* 可模糊匹配下拉：输入框 + 浮动结果列表（课件选择与连线端点共用） */
+.search-select {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.search-select .edit-input {
+  width: 100%;
+}
+
+.search-select-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 30;
+  margin: 0;
+  padding: 0.3rem;
+  list-style: none;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-strong);
+  box-shadow: var(--shadow-strong);
+}
+
+.search-select-item {
+  padding: 0.35rem 0.5rem;
+  border-radius: calc(var(--radius) - 4px);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-select-item.is-highlight {
+  background: var(--accent-hover);
+  color: var(--ink);
+}
+
+.search-select-item.is-selected {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.search-select-empty {
+  padding: 0.35rem 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
 .edit-input,
 .edit-textarea {
   width: 100%;
@@ -687,8 +742,27 @@ html {
 
 .editor-links li {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+}
+
+.editor-link-row {
+  display: flex;
   align-items: center;
   gap: 0.4rem;
+}
+
+.editor-link-main.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* 连线已关联的课件名小字标识 */
+.editor-link-lesson {
+  padding-left: 0.7rem;
+  font-size: 0.72rem;
+  color: var(--muted);
 }
 
 .editor-link-main {

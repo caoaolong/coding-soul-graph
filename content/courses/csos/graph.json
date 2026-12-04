@@ -5,288 +5,376 @@
       "label": "CSOS-X64",
       "variant": "error",
       "lesson": "csos-x64",
-      "x": -163,
-      "y": 37
+      "x": -358,
+      "y": -80
     },
     {
       "id": "node",
       "label": "内核",
       "variant": "success",
       "lesson": "node",
-      "x": 55,
-      "y": 24
+      "x": -246,
+      "y": 134
     },
     {
       "id": "framebuffer",
       "label": "FrameBuffer",
       "variant": "default",
       "lesson": "framebuffer",
-      "x": 480,
-      "y": -3
+      "x": 203,
+      "y": 129
     },
     {
       "id": "node-2",
       "label": "设备驱动",
       "variant": "default",
       "lesson": "node-2",
-      "x": 219,
-      "y": 55
+      "x": 72,
+      "y": 23
     },
     {
       "id": "gpu",
       "label": "GPU驱动",
       "variant": "default",
       "lesson": "gpu",
-      "x": 353,
-      "y": 85
+      "x": 114,
+      "y": 187
     },
     {
       "id": "node-3",
       "label": "矢量字体",
       "variant": "default",
       "lesson": "node-3",
-      "x": 461,
-      "y": 118
+      "x": 158,
+      "y": 316
     },
     {
       "id": "node-4",
       "label": "点阵字体",
       "variant": "default",
       "lesson": "node-4",
-      "x": 601,
-      "y": 44
+      "x": 300,
+      "y": 222
     },
     {
       "id": "node-5",
       "label": "虚拟文件系统",
       "variant": "default",
       "lesson": "node-5",
-      "x": 122,
-      "y": -77
+      "x": -58,
+      "y": -19
     },
     {
       "id": "node-6",
       "label": "中断",
       "variant": "default",
       "lesson": "node-6",
-      "x": -102,
-      "y": 127
+      "x": -400,
+      "y": 317
     },
     {
       "id": "node-7",
       "label": "任务调度",
       "variant": "default",
       "lesson": "node-7",
-      "x": -79,
-      "y": -100
+      "x": -250,
+      "y": 223
     },
     {
       "id": "node-8",
       "label": "内存管理",
       "variant": "default",
       "lesson": "node-8",
-      "x": 20,
-      "y": 205
+      "x": -497,
+      "y": 125
     },
     {
       "id": "node-9",
       "label": "磁盘驱动",
       "variant": "default",
       "lesson": "node-9",
-      "x": 557,
-      "y": -211
+      "x": 338,
+      "y": -202
     },
     {
       "id": "node-10",
       "label": "文件系统",
       "variant": "default",
       "lesson": "node-10",
-      "x": 500,
-      "y": -294
+      "x": 77,
+      "y": -202
     },
     {
       "id": "fat32",
       "label": "FAT32",
       "variant": "default",
       "lesson": "fat32",
-      "x": 542,
-      "y": -398
+      "x": -97,
+      "y": -321
     },
     {
       "id": "ext4",
       "label": "ext4",
       "variant": "default",
       "lesson": "ext4",
-      "x": 629,
-      "y": -364
+      "x": 70,
+      "y": -317
     },
     {
       "id": "node-11",
       "label": "磁盘分区",
       "variant": "default",
       "lesson": "node-11",
-      "x": 631,
-      "y": -304
+      "x": 332,
+      "y": -296
     },
     {
       "id": "node-12",
       "label": "系统调用",
       "variant": "default",
       "lesson": "node-12",
-      "x": 146,
-      "y": 152
+      "x": -325,
+      "y": 404
     },
     {
       "id": "node-13",
       "label": "物理接口",
       "variant": "default",
       "lesson": "node-13",
-      "x": 655,
-      "y": -165
+      "x": 625,
+      "y": -142
     },
     {
       "id": "node-14",
       "label": "传输协议",
       "variant": "default",
       "lesson": "node-14",
-      "x": 794,
-      "y": -286
+      "x": 480,
+      "y": -459
     },
     {
       "id": "ide-pata",
       "label": "IDE/PATA",
       "variant": "default",
       "lesson": "ide-pata",
-      "x": 776,
-      "y": -110
+      "x": 753,
+      "y": -260
     },
     {
       "id": "sata",
       "label": "SATA",
       "variant": "default",
       "lesson": "sata",
-      "x": 776,
-      "y": -191
+      "x": 777,
+      "y": -131
     },
     {
       "id": "pio",
       "label": "PIO",
       "variant": "default",
       "lesson": "pio",
-      "x": 838,
-      "y": -369
+      "x": 649,
+      "y": -483
     },
     {
       "id": "dma",
       "label": "DMA",
       "variant": "default",
       "lesson": "dma",
-      "x": 893,
-      "y": -294
+      "x": 436,
+      "y": -592
     },
     {
       "id": "ahci",
       "label": "AHCI",
       "variant": "default",
       "lesson": "ahci",
-      "x": 900,
-      "y": -230
+      "x": 507,
+      "y": -614
     },
     {
       "id": "nvme",
       "label": "NVMe",
       "variant": "default",
       "lesson": "nvme",
-      "x": 881,
-      "y": -178
+      "x": 570,
+      "y": -582
     },
     {
       "id": "m-2-u-2",
       "label": "M.2 / U.2",
       "variant": "default",
       "lesson": "m-2-u-2",
-      "x": 744,
-      "y": -46
+      "x": 760,
+      "y": -62
     },
     {
       "id": "pcie",
       "label": "PCIe",
       "variant": "default",
       "lesson": "pcie",
-      "x": 670,
-      "y": -34
+      "x": 696,
+      "y": -23
     },
     {
       "id": "node-15",
       "label": "命令接口",
       "variant": "default",
       "lesson": "node-15",
-      "x": 574,
-      "y": -62
+      "x": 516,
+      "y": -277
     },
     {
       "id": "ata",
       "label": "ATA",
       "variant": "default",
       "lesson": "ata",
-      "x": 722,
-      "y": 86
+      "x": 658,
+      "y": -357
     },
     {
       "id": "scsi",
       "label": "SCSI",
       "variant": "default",
       "lesson": "scsi",
-      "x": 660,
-      "y": 100
+      "x": 614,
+      "y": -279
     },
     {
       "id": "ata-pio-mode",
       "label": "ATA PIO Mode",
       "variant": "warning",
       "lesson": "ata-pio-mode",
-      "x": 1147,
-      "y": -118
+      "x": 753,
+      "y": -397
     },
     {
       "id": "node-16",
       "label": "系统引导",
       "variant": "success",
       "lesson": "node-16",
-      "x": -289,
-      "y": 128
+      "x": -388,
+      "y": -282
     },
     {
       "id": "legacy-bios",
       "label": "Legacy BIOS",
       "variant": "default",
       "lesson": "legacy-bios",
-      "x": -141,
-      "y": 276
+      "x": -496,
+      "y": -376
     },
     {
       "id": "uefi",
       "label": "UEFI",
       "variant": "default",
       "lesson": "uefi",
-      "x": -289,
-      "y": 338
+      "x": -270,
+      "y": -395
     },
     {
       "id": "efi",
       "label": "EFI",
       "variant": "default",
       "lesson": "efi",
-      "x": -175,
-      "y": 440
+      "x": -327,
+      "y": -526
     },
     {
       "id": "node-17",
       "label": "外壳",
       "variant": "default",
       "lesson": "node-17",
-      "x": -238,
-      "y": -83
+      "x": -473,
+      "y": -133
+    },
+    {
+      "id": "node-18",
+      "label": "物理内存管理",
+      "variant": "default",
+      "lesson": "node-18",
+      "x": -658,
+      "y": 89
+    },
+    {
+      "id": "node-19",
+      "label": "虚拟内存管理",
+      "variant": "default",
+      "lesson": "node-19",
+      "x": -660,
+      "y": 148
+    },
+    {
+      "id": "tlb",
+      "label": "TLB",
+      "variant": "default",
+      "lesson": "tlb",
+      "x": -766,
+      "y": 113
+    },
+    {
+      "id": "node-20",
+      "label": "中断描述符表条目",
+      "variant": "default",
+      "lesson": "node-20",
+      "x": -531,
+      "y": 495
+    },
+    {
+      "id": "node-21",
+      "label": "缺页异常",
+      "variant": "warning",
+      "lesson": "node-21",
+      "x": -621,
+      "y": 669
+    },
+    {
+      "id": "node-22",
+      "label": "实现方式",
+      "variant": "default",
+      "lesson": "node-22",
+      "x": -289,
+      "y": 523
+    },
+    {
+      "id": "node-23",
+      "label": "进程相关",
+      "variant": "default",
+      "lesson": "node-23",
+      "x": -436,
+      "y": 620
+    },
+    {
+      "id": "fork",
+      "label": "fork",
+      "variant": "default",
+      "lesson": "fork",
+      "x": -558,
+      "y": 724
+    },
+    {
+      "id": "execve",
+      "label": "execve",
+      "variant": "default",
+      "lesson": "execve",
+      "x": -486,
+      "y": 772
+    },
+    {
+      "id": "copy-on-write",
+      "label": "Copy-on-Write",
+      "variant": "default",
+      "lesson": "copy-on-write",
+      "x": -674,
+      "y": 762
+    },
+    {
+      "id": "demand-paging",
+      "label": "Demand Paging",
+      "variant": "default",
+      "lesson": "demand-paging",
+      "x": -594,
+      "y": 808
     }
   ],
   "links": [
@@ -449,6 +537,62 @@
     {
       "source": "csos-x64",
       "target": "node-17"
+    },
+    {
+      "source": "node-8",
+      "target": "node-18"
+    },
+    {
+      "source": "node-8",
+      "target": "node-19"
+    },
+    {
+      "source": "node-19",
+      "target": "tlb"
+    },
+    {
+      "source": "tlb",
+      "target": "node-18"
+    },
+    {
+      "source": "node-6",
+      "target": "node-20"
+    },
+    {
+      "source": "node-20",
+      "target": "node-21"
+    },
+    {
+      "source": "node-12",
+      "target": "node-22"
+    },
+    {
+      "source": "node-12",
+      "target": "node-23"
+    },
+    {
+      "source": "node-23",
+      "target": "fork"
+    },
+    {
+      "source": "node-23",
+      "target": "execve"
+    },
+    {
+      "source": "fork",
+      "target": "copy-on-write"
+    },
+    {
+      "source": "node-21",
+      "target": "copy-on-write"
+    },
+    {
+      "source": "execve",
+      "target": "demand-paging"
+    },
+    {
+      "source": "demand-paging",
+      "target": "node-21"
     }
   ]
 }

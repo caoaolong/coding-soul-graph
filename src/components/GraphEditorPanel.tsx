@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { NODE_VARIANTS, type CourseGraph, type GraphNode, type NodeVariant } from '../types/course'
+import { NODE_VARIANTS, type CourseGraph, type GraphLink, type GraphNode, type NodeVariant } from '../types/course'
 import { usePreferences, type ResolvedTheme } from '../lib/PreferencesContext'
+import { SearchableSelect, type SearchableOption } from './SearchableSelect'
 
 // 与 KnowledgeGraph 中各节点样式在画布上的实际配色保持一致（分深浅主题）
 const VARIANT_COLORS: Record<ResolvedTheme, Record<NodeVariant, string>> = {
@@ -26,38 +27,38 @@ interface GraphEditorPanelProps {
   graph: CourseGraph
   selectedNode: GraphNode | null
   lessonSlugs: string[]
-  markdown: string
   dirtyGraph: boolean
-  dirtyLesson: boolean
   saving: boolean
   status: string | null
   onSelectNode: (nodeId: string) => void
   onUpdateNode: (nodeId: string, patch: Partial<GraphNode>) => void
-  onMarkdownChange: (markdown: string) => void
   onAddNode: (label: string) => void
   onDeleteNode: (nodeId: string) => void
   onAddLink: (source: string, target: string) => void
   onDeleteLink: (index: number) => void
-  onSaveLesson: () => void
+  onUpdateLink: (index: number, patch: Partial<GraphLink>) => void
+  selectedLink: { source: string; target: string } | null
+  onSelectLink: (link: { source: string; target: string } | null) => void
+  onAutoLayout: () => void
 }
 
 export function GraphEditorPanel({
   graph,
   selectedNode,
   lessonSlugs,
-  markdown,
   dirtyGraph,
-  dirtyLesson,
   saving,
   status,
   onSelectNode,
   onUpdateNode,
-  onMarkdownChange,
   onAddNode,
   onDeleteNode,
   onAddLink,
   onDeleteLink,
-  onSaveLesson,
+  onUpdateLink,
+  selectedLink,
+  onSelectLink,
+  onAutoLayout,
 }: GraphEditorPanelProps) {
   const { t, resolvedTheme } = usePreferences()
   const [newLabel, setNewLabel] = useState('')
@@ -71,11 +72,22 @@ export function GraphEditorPanel({
   const labelOf = (id: string) => graph.nodes.find((node) => node.id === id)?.label ?? id
   const isFirstNode = selectedNode !== null && graph.nodes[0]?.id === selectedNode.id
 
+  // 课件选项：lessons/ 下已有条目；当前关联值不在列表里时并入，保证可正常回显（节点与连线共用）
+  const makeLessonOptions = (current?: string): SearchableOption[] => [
+    { value: '', label: t.lessonNoneOption },
+    ...(current && !lessonSlugs.includes(current) ? [current, ...lessonSlugs] : lessonSlugs).map((slug) => ({
+      value: slug,
+      label: slug,
+    })),
+  ]
+  const lessonOptions = makeLessonOptions(selectedNode?.lesson)
+  const nodeOptions: SearchableOption[] = graph.nodes.map((node) => ({ value: node.id, label: node.label }))
+
   return (
     <aside className="editor-panel" aria-label={t.editorTitle}>
       <div className="editor-panel-head">
         <p className="lesson-panel-kicker">{t.editMode}</p>
-        {(dirtyGraph || dirtyLesson) && <span className="editor-dirty">{t.unsavedChanges}</span>}
+        {dirtyGraph && <span className="editor-dirty">{t.unsavedChanges}</span>}
       </div>
 
       <section className="editor-section">
@@ -102,6 +114,11 @@ export function GraphEditorPanel({
             }}
           >
             {t.addNode}
+          </button>
+        </div>
+        <div className="editor-row">
+          <button type="button" className="btn-primary" style={{ width: '100%' }} onClick={onAutoLayout}>
+            {t.autoLayout}
           </button>
         </div>
       </section>
@@ -141,39 +158,18 @@ export function GraphEditorPanel({
           </div>
           {isFirstNode && <p className="editor-note">{t.firstNodeVariantLocked}</p>}
 
-          <label className="edit-field">
+          <div className="edit-field">
             <span>{t.lessonSlugField}</span>
-            <select
-              className="edit-input"
+            <SearchableSelect
               value={selectedNode.lesson ?? ''}
-              onChange={(event) => onUpdateNode(selectedNode.id, { lesson: event.target.value || undefined })}
-            >
-              <option value="">{t.lessonNoneOption}</option>
-              {(selectedNode.lesson && !lessonSlugs.includes(selectedNode.lesson)
-                ? [selectedNode.lesson, ...lessonSlugs]
-                : lessonSlugs
-              ).map((slug) => (
-                <option key={slug} value={slug}>
-                  {slug}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="edit-field">
-            <span>{t.lessonContentField}</span>
-            <textarea
-              className="edit-textarea"
-              rows={12}
-              value={markdown}
-              onChange={(event) => onMarkdownChange(event.target.value)}
+              options={lessonOptions}
+              placeholder={t.lessonNoneOption}
+              ariaLabel={t.lessonSlugField}
+              onChange={(value) => onUpdateNode(selectedNode.id, { lesson: value || undefined })}
             />
-          </label>
+          </div>
 
           <div className="editor-row">
-            <button type="button" className="btn-primary" disabled={saving || !selectedNode.lesson} onClick={onSaveLesson}>
-              {saving ? t.saving : t.saveLesson}
-            </button>
             <button
               type="button"
               className="btn-danger"
@@ -192,22 +188,8 @@ export function GraphEditorPanel({
       <section className="editor-section">
         <h3 className="editor-subtitle">{t.linksTitle}</h3>
         <div className="editor-row">
-          <select className="edit-input" value={linkSource} onChange={(event) => setLinkSource(event.target.value)} aria-label={t.fromNode}>
-            <option value="">{t.fromNode}</option>
-            {graph.nodes.map((node) => (
-              <option key={node.id} value={node.id}>
-                {node.label}
-              </option>
-            ))}
-          </select>
-          <select className="edit-input" value={linkTarget} onChange={(event) => setLinkTarget(event.target.value)} aria-label={t.toNode}>
-            <option value="">{t.toNode}</option>
-            {graph.nodes.map((node) => (
-              <option key={node.id} value={node.id}>
-                {node.label}
-              </option>
-            ))}
-          </select>
+          <SearchableSelect value={linkSource} options={nodeOptions} placeholder={t.fromNode} ariaLabel={t.fromNode} onChange={setLinkSource} />
+          <SearchableSelect value={linkTarget} options={nodeOptions} placeholder={t.toNode} ariaLabel={t.toNode} onChange={setLinkTarget} />
           <button
             type="button"
             className="btn-primary"
@@ -219,23 +201,48 @@ export function GraphEditorPanel({
         </div>
 
         <ul className="editor-links">
-          {/* 只显示当前选中节点的连线；保留在全图中的原始下标用于删除 */}
+          {/* 显示当前选中节点的连线与当前选中的连线；保留在全图中的原始下标用于删除/改课件 */}
           {graph.links
             .map((link, index) => ({ link, index }))
             .filter(
               ({ link }) =>
-                selectedNode && (link.source === selectedNode.id || link.target === selectedNode.id),
+                (selectedNode && (link.source === selectedNode.id || link.target === selectedNode.id)) ||
+                (selectedLink && link.source === selectedLink.source && link.target === selectedLink.target),
             )
-            .map(({ link, index }) => (
-              <li key={`${link.source}-${link.target}-${index}`}>
-                <button type="button" className="editor-link-main" onClick={() => onSelectNode(link.source)}>
-                  {labelOf(link.source)} → {labelOf(link.target)}
-                </button>
-                <button type="button" className="editor-link-del" aria-label={`${t.deleteLink} ${index + 1}`} onClick={() => onDeleteLink(index)}>
-                  ×
-                </button>
-              </li>
-            ))}
+            .map(({ link, index }) => {
+              const isLinkPicked =
+                selectedLink !== null && link.source === selectedLink.source && link.target === selectedLink.target
+              return (
+                <li key={`${link.source}-${link.target}-${index}`}>
+                  <div className="editor-link-row">
+                    <button
+                      type="button"
+                      className={`editor-link-main${isLinkPicked ? ' is-active' : ''}`}
+                      onClick={() => {
+                        onSelectNode(link.source)
+                        onSelectLink({ source: link.source, target: link.target })
+                      }}
+                    >
+                      {labelOf(link.source)} → {labelOf(link.target)}
+                    </button>
+                    <button type="button" className="editor-link-del" aria-label={`${t.deleteLink} ${index + 1}`} onClick={() => onDeleteLink(index)}>
+                      ×
+                    </button>
+                  </div>
+                  {isLinkPicked ? (
+                    <SearchableSelect
+                      value={link.lesson ?? ''}
+                      options={makeLessonOptions(link.lesson)}
+                      placeholder={t.lessonNoneOption}
+                      ariaLabel={t.lessonSlugField}
+                      onChange={(value) => onUpdateLink(index, { lesson: value || undefined })}
+                    />
+                  ) : link.lesson ? (
+                    <span className="editor-link-lesson">{link.lesson}</span>
+                  ) : null}
+                </li>
+              )
+            })}
         </ul>
       </section>
 

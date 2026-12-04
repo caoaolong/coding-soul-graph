@@ -10,6 +10,8 @@ interface LessonPanelProps {
   markdown: string | null
   /** 课件独立页地址，设置后标题栏显示「新标签页打开」按钮 */
   openHref?: string
+  /** 无课件内容时的替代提示（如连线课件未关联时用连线专属文案） */
+  emptyHint?: string
   onClose: () => void
 }
 
@@ -41,7 +43,7 @@ function clampGeometry(geo: WindowGeometry, parentWidth: number, parentHeight: n
   }
 }
 
-export function LessonPanel({ open, title, markdown, openHref, onClose }: LessonPanelProps) {
+export function LessonPanel({ open, title, markdown, openHref, emptyHint, onClose }: LessonPanelProps) {
   const { t } = usePreferences()
   const panelRef = useRef<HTMLElement | null>(null)
   const sessionRef = useRef<DragSession | null>(null)
@@ -176,7 +178,7 @@ export function LessonPanel({ open, title, markdown, openHref, onClose }: Lesson
         {markdown ? (
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{markdown}</ReactMarkdown>
         ) : (
-          <p className="lesson-empty">{t.lessonEmpty}</p>
+          <p className="lesson-empty">{emptyHint ?? t.lessonEmpty}</p>
         )}
       </div>
 

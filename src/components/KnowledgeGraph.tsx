@@ -8,11 +8,16 @@ interface KnowledgeGraphProps {
   graph: CourseGraph
   selectedId: string | null
   onSelect: (nodeId: string | null) => void
+  /** 当前选中的连线（端点 id 对，与 graph.links 中同向匹配）；null 表示未选中连线 */
+  selectedLink: { source: string; target: string } | null
+  onSelectLink: (link: { source: string; target: string } | null) => void
   /** 仅编辑模式可拖动节点；普通浏览时节点固定 */
   editable?: boolean
   onNodeMove?: (nodeId: string, x: number, y: number) => void
   /** 新建节点后的聚焦请求（key 每次递增触发一次平滑居中，普通点选不传不触发） */
   focusRequest?: { nodeId: string; key: number } | null
+  /** 重新适配视野请求（计数递增触发一次，如自动布局后让整图回到视野内） */
+  fitRequest?: number
 }
 
 const graphPalettes: Record<
@@ -121,7 +126,7 @@ const MIN_ZOOM = 0.1
 const MAX_ZOOM = 3
 const CLICK_THRESHOLD = 5
 
-export function KnowledgeGraph({ graph, selectedId, onSelect, editable = false, onNodeMove, focusRequest }: KnowledgeGraphProps) {
+export function KnowledgeGraph({ graph, selectedId, onSelect, selectedLink, onSelectLink, editable = false, onNodeMove, focusRequest, fitRequest }: KnowledgeGraphProps) {
   const { resolvedTheme } = usePreferences()
   const palette = graphPalettes[resolvedTheme]
 
@@ -143,8 +148,8 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, editable = false, 
   const [ready, setReady] = useState(false)
 
   // 事件回调在 Pixi 初始化时只绑定一次，最新 props 统一从 ref 读，避免反复解绑
-  const propsRef = useRef({ graph, selectedId, editable, onSelect, onNodeMove, palette, resolvedTheme })
-  propsRef.current = { graph, selectedId, editable, onSelect, onNodeMove, palette, resolvedTheme }
+  const propsRef = useRef({ graph, selectedId, selectedLink, editable, onSelect, onSelectLink, onNodeMove, palette, resolvedTheme })
+  propsRef.current = { graph, selectedId, selectedLink, editable, onSelect, onSelectLink, onNodeMove, palette, resolvedTheme }
   const buildSceneRef = useRef<() => void>(() => {})
 
   const applyView = useCallback(() => {
@@ -209,7 +214,7 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, editable = false, 
   const drawEdges = useCallback(() => {
     const g = edgeGraphicsRef.current
     if (!g) return
-    const { graph: currentGraph, selectedId: currentSelected, palette: currentPalette } = propsRef.current
+    const { graph: currentGraph, selectedId: currentSelected, selectedLink: currentLink, palette: currentPalette } = propsRef.current
     const models = modelsRef.current
     const neighborIds = new Set<string>()
     if (currentSelected) {
@@ -228,14 +233,21 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, editable = false, 
         !currentSelected ||
         (link.source === currentSelected && neighborIds.has(link.target)) ||
         (link.target === currentSelected && neighborIds.has(link.source))
-      const css = !currentSelected ? currentPalette.linkDefault : active ? currentPalette.linkActive : currentPalette.linkInactive
+      const isPickedLink = currentLink !== null && link.source === currentLink.source && link.target === currentLink.target
+      const css = isPickedLink
+        ? currentPalette.linkActive
+        : !currentSelected
+          ? currentPalette.linkDefault
+          : active
+            ? currentPalette.linkActive
+            : currentPalette.linkInactive
       const { color, alpha } = cssColor(css)
-      const width = !currentSelected ? 1 : active ? 1.6 : 0.6
+      const width = isPickedLink ? 2.6 : !currentSelected ? 1 : active ? 1.6 : 0.6
       // 先垫一层宽而淡的辉光，再画主线，模拟霓虹光晕（不用滤镜，保证 GPU 渲染流畅）
-      if (active) {
+      if (active || isPickedLink) {
         g.moveTo(source.x, source.y)
         g.lineTo(target.x, target.y)
-        g.stroke({ color, width: width + 3.5, alpha: alpha * 0.18 })
+        g.stroke({ color, width: width + 3.5, alpha: isPickedLink ? 0.4 : alpha * 0.18 })
       }
       g.moveTo(source.x, source.y)
       g.lineTo(target.x, target.y)
@@ -393,6 +405,7 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, editable = false, 
       startScreen: { x: 0, y: 0 },
       startView: { x: 0, y: 0 },
       downButton: 0,
+      downAltKey: false,
       downNodeId: null as string | null,
       dragItems: new Map<string, DragItem>(),
       boxEndScreen: { x: 0, y: 0 },
@@ -423,6 +436,25 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, editable = false, 
         const dx = world.x - model.x
         const dy = world.y - model.y
         if (dx * dx + dy * dy <= model.radius * model.radius) return model.id
+      }
+      return null
+    }
+    // 连线命中：点到线段的距离小于阈值（随缩放补偿，保证任意缩放下点击手感一致）
+    const hitLink = (world: { x: number; y: number }): { source: string; target: string } | null => {
+      const { graph: currentGraph } = propsRef.current
+      const threshold = 4 + 6 / viewRef.current.zoom
+      for (const link of currentGraph.links) {
+        const a = modelsRef.current.get(link.source)
+        const b = modelsRef.current.get(link.target)
+        if (!a || !b) continue
+        const abx = b.x - a.x
+        const aby = b.y - a.y
+        const lengthSq = abx * abx + aby * aby
+        const t = lengthSq === 0 ? 0 : Math.min(1, Math.max(0, ((world.x - a.x) * abx + (world.y - a.y) * aby) / lengthSq))
+        const closestX = a.x + abx * t
+        const closestY = a.y + aby * t
+        const dist = Math.hypot(world.x - closestX, world.y - closestY)
+        if (dist <= threshold) return { source: link.source, target: link.target }
       }
       return null
     }
@@ -469,21 +501,20 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, editable = false, 
       interaction.startScreen = screen
       interaction.startView = { x: viewRef.current.x, y: viewRef.current.y }
       interaction.downButton = event.button
+      interaction.downAltKey = event.altKey
       const { editable: isEditable } = propsRef.current
       const world = toWorld(screen)
       interaction.downNodeId = hitNode(world)
 
-      if (event.button === 1) {
-        // 中键：两种模式都平移画布
-        event.preventDefault()
-        interaction.mode = 'pan'
-        setCursorClass('is-panning')
-        return
-      }
       if (event.button !== 0) return
 
       if (isEditable) {
-        if (interaction.downNodeId) {
+        if (event.altKey) {
+          // 编辑模式按住 Alt 左键拖动平移画布，优先级高于框选与拖节点
+          event.preventDefault()
+          interaction.mode = 'pan'
+          setCursorClass('is-panning')
+        } else if (interaction.downNodeId) {
           // 在已框选集合内按下则整组拖动，否则只拖当前节点
           const ids = multiSelectedRef.current.has(interaction.downNodeId)
             ? [...multiSelectedRef.current]
@@ -561,7 +592,7 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, editable = false, 
       setCursorClass(null)
       overlayRef.current?.clear()
 
-      const { onSelect: select, onNodeMove: moveNode, selectedId: currentSelected } = propsRef.current
+      const { onSelect: select, onSelectLink: selectLink, onNodeMove: moveNode, selectedId: currentSelected, selectedLink: currentLink } = propsRef.current
       const screen = screenPos(event)
       const moved = Math.hypot(screen.x - interaction.startScreen.x, screen.y - interaction.startScreen.y)
 
@@ -583,11 +614,22 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, editable = false, 
       }
 
       if (wasMode === 'pan') {
-        // 位移很小且是左键按下才算点击：命中节点则切换选中，空白处取消选中（中键平移不算点击）
-        if (moved <= CLICK_THRESHOLD && interaction.downButton === 0) {
-          const upNodeId = hitNode(toWorld(screen))
-          if (upNodeId) select(currentSelected === upNodeId ? null : upNodeId)
-          else select(null)
+        // 位移很小且是普通左键按下才算点击：优先命中节点，其次连线，都没有则取消选中（Alt 起手的平移拖动不算点击）
+        if (moved <= CLICK_THRESHOLD && interaction.downButton === 0 && !interaction.downAltKey) {
+          const world = toWorld(screen)
+          const upNodeId = hitNode(world)
+          if (upNodeId) {
+            select(currentSelected === upNodeId ? null : upNodeId)
+            selectLink(null)
+          } else {
+            const upLink = hitLink(world)
+            if (upLink) {
+              selectLink(currentLink && currentLink.source === upLink.source && currentLink.target === upLink.target ? null : upLink)
+            } else {
+              select(null)
+              selectLink(null)
+            }
+          }
         }
       } else if (wasMode === 'dragNodes') {
         if (moved <= CLICK_THRESHOLD) {
@@ -608,11 +650,18 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, editable = false, 
         interaction.dragItems.clear()
       } else if (wasMode === 'boxSelect') {
         if (moved <= CLICK_THRESHOLD) {
-          // 点击空白处：取消选中并清空框选
-          select(null)
-          if (multiSelectedRef.current.size > 0) {
-            multiSelectedRef.current = new Set()
-            buildSceneRef.current()
+          // 编辑模式点击：先看是否点中连线（用于在面板里给它关联课件），否则按空白处理
+          const upLink = hitLink(toWorld(screen))
+          if (upLink) {
+            selectLink(upLink)
+          } else {
+            // 点击空白处：取消选中并清空框选
+            select(null)
+            selectLink(null)
+            if (multiSelectedRef.current.size > 0) {
+              multiSelectedRef.current = new Set()
+              buildSceneRef.current()
+            }
           }
         } else {
           // 框选（相交即选中）：节点圆与矩形相交就算命中；终点以松手位置为准，不依赖最后一帧 move
@@ -736,7 +785,7 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, editable = false, 
     if (!ready) return
     if (!editable) multiSelectedRef.current = new Set()
     buildScene()
-  }, [ready, buildScene, editable, graph, selectedId, palette])
+  }, [ready, buildScene, editable, graph, selectedId, selectedLink, palette])
 
   // 只在切换课程（首个节点变化）时适配一次视野；编辑新增/删除节点不重适配，避免抢掉新建聚焦且画面跳动
   useEffect(() => {
@@ -747,6 +796,13 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, editable = false, 
     const timer = window.setTimeout(() => fitViewRef.current(true), 60)
     return () => window.clearTimeout(timer)
   }, [ready, graph.nodes])
+
+  // 自动布局等场景要求整图重新回到视野：计数变化时适配一次
+  useEffect(() => {
+    if (!ready || !fitRequest) return
+    const timer = window.setTimeout(() => fitViewRef.current(true), 60)
+    return () => window.clearTimeout(timer)
+  }, [ready, fitRequest])
 
   // 新建节点后把视野平滑聚焦到新节点：只响应创建请求，普通点选节点不移动视野
   useEffect(() => {

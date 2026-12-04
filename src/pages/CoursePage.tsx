@@ -3,10 +3,10 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { KnowledgeGraph } from '../components/KnowledgeGraph'
 import { LessonPanel } from '../components/LessonPanel'
 import { SiteHeader } from '../components/SiteHeader'
-import { findNodePlacement, withFallbackPositions } from '../lib/graphLayout'
+import { autoLayoutGraph, findNodePlacement, withFallbackPositions } from '../lib/graphLayout'
 import { getCourse } from '../lib/loadCourses'
 import { usePreferences } from '../lib/PreferencesContext'
-import type { CourseGraph, GraphNode } from '../types/course'
+import type { CourseGraph, GraphLink, GraphNode } from '../types/course'
 
 // 编辑能力总开关：只有本地 `vite dev` 时为真；生产构建中下面的懒加载与写文件调用会被整体剔除，发布后不存在编辑入口
 const EDITOR_ENABLED: boolean = import.meta.env.DEV
@@ -45,23 +45,23 @@ export function CoursePage() {
   const course = getCourse(courseId)
   const { t } = usePreferences()
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedLink, setSelectedLink] = useState<{ source: string; target: string } | null>(null)
 
   const [editMode, setEditMode] = useState(false)
   const [draftGraph, setDraftGraph] = useState<CourseGraph | null>(null)
-  const [draftMarkdown, setDraftMarkdown] = useState('')
   const [dirtyGraph, setDirtyGraph] = useState(false)
-  const [dirtyLesson, setDirtyLesson] = useState(false)
   const [focusRequest, setFocusRequest] = useState<{ nodeId: string; key: number } | null>(null)
+  const [fitRequest, setFitRequest] = useState(0)
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState<string | null>(null)
 
   // 切换课程时退出编辑并清空选择
   useEffect(() => {
     setSelectedId(null)
+    setSelectedLink(null)
     setEditMode(false)
     setDraftGraph(null)
     setDirtyGraph(false)
-    setDirtyLesson(false)
     setStatus(null)
   }, [courseId])
 
@@ -71,6 +71,16 @@ export function CoursePage() {
     () => displayGraph?.nodes.find((node) => node.id === selectedId) ?? null,
     [displayGraph, selectedId],
   )
+
+  // 当前选中的连线对象与其两端节点（浏览模式下课件面板展示它关联的课件）
+  const selectedLinkObj = useMemo(
+    () =>
+      selectedLink
+        ? (displayGraph?.links.find((link) => link.source === selectedLink.source && link.target === selectedLink.target) ?? null)
+        : null,
+    [displayGraph, selectedLink],
+  )
+  const labelOfNode = (id: string) => displayGraph?.nodes.find((node) => node.id === id)?.label ?? id
 
   const markdown = useMemo(() => {
     if (!course || !selectedNode?.lesson) return null
@@ -91,15 +101,6 @@ export function CoursePage() {
     }
     return [...set].sort((a, b) => a.localeCompare(b, 'zh-CN'))
   }, [course, displayGraph])
-
-  // 选中节点或其关联课件变化时，把对应课件载入编辑草稿（下拉切换为离散选择，直接重载）
-  useEffect(() => {
-    if (!editMode || !selectedNode) return
-    setDraftMarkdown(markdown ?? `# ${selectedNode.label}\n\n`)
-    setDirtyLesson(false)
-    // 只在切换选中节点/关联课件时重载，正文输入时不覆盖正在写的内容
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editMode, selectedNode?.id, selectedNode?.lesson])
 
   // 图谱自动保存：编辑态下草稿变脏后防抖写盘，不再需要手动保存按钮
   useEffect(() => {
@@ -140,6 +141,17 @@ export function CoursePage() {
       setStatus(null)
     }
     setEditMode(!editMode)
+  }
+
+  // 画布点选与连线选中互斥（编辑模式下点选连线只是为了在面板里给它关联课件，不清节点选择）
+  const handleSelectNode = (nodeId: string | null) => {
+    setSelectedId(nodeId)
+    if (nodeId || !editMode) setSelectedLink(null)
+  }
+
+  const handleSelectLink = (link: { source: string; target: string } | null) => {
+    setSelectedLink(link)
+    if (link && !editMode) setSelectedId(null)
   }
 
   const moveNode = (nodeId: string, x: number, y: number) => {
@@ -206,6 +218,7 @@ export function CoursePage() {
     )
     setDirtyGraph(true)
     if (selectedId === nodeId) setSelectedId(null)
+    if (selectedLink && (selectedLink.source === nodeId || selectedLink.target === nodeId)) setSelectedLink(null)
   }
 
   const addLink = (source: string, target: string) => {
@@ -221,28 +234,30 @@ export function CoursePage() {
     setDirtyGraph(true)
   }
 
-  const deleteLink = (index: number) => {
+  const updateLink = (index: number, patch: Partial<GraphLink>) => {
     setDraftGraph((graph) =>
-      graph ? { ...graph, links: graph.links.filter((_, i) => i !== index) } : graph,
+      graph ? { ...graph, links: graph.links.map((link, i) => (i === index ? { ...link, ...patch } : link)) } : graph,
     )
     setDirtyGraph(true)
   }
 
-  const handleSaveLesson = async () => {
-    if (!selectedNode?.lesson) return
-    setSaving(true)
-    try {
-      if (import.meta.env.DEV) {
-        const { saveLessonToDisk } = await import('../lib/editor')
-        await saveLessonToDisk(course.id, selectedNode.lesson, draftMarkdown)
-        setDirtyLesson(false)
-        setStatus(t.savedLocal)
-      }
-    } catch (error) {
-      setStatus(`${t.saveFailed}：${error instanceof Error ? error.message : ''}`)
-    } finally {
-      setSaving(false)
+  const deleteLink = (index: number) => {
+    const removed = draftGraph?.links[index] ?? displayGraph.links[index]
+    setDraftGraph((graph) =>
+      graph ? { ...graph, links: graph.links.filter((_, i) => i !== index) } : graph,
+    )
+    setDirtyGraph(true)
+    if (removed && selectedLink && removed.source === selectedLink.source && removed.target === selectedLink.target) {
+      setSelectedLink(null)
     }
+  }
+
+  // 一键自动布局：只在点击时算一次新坐标，之后走图谱自动保存写回文件，并让视野重新适配
+  const handleAutoLayout = () => {
+    const base = draftGraph ?? withFallbackPositions(course.graph)
+    setDraftGraph(withFirstNodeLocked(autoLayoutGraph(base)))
+    setDirtyGraph(true)
+    setFitRequest((key) => key + 1)
   }
 
   return (
@@ -279,10 +294,13 @@ export function CoursePage() {
           <KnowledgeGraph
             graph={displayGraph}
             selectedId={selectedId}
-            onSelect={setSelectedId}
+            onSelect={handleSelectNode}
+            selectedLink={selectedLink}
+            onSelectLink={handleSelectLink}
             editable={editMode}
             onNodeMove={moveNode}
             focusRequest={focusRequest}
+            fitRequest={fitRequest}
           />
         </section>
 
@@ -292,31 +310,42 @@ export function CoursePage() {
               graph={displayGraph}
             selectedNode={selectedNode}
             lessonSlugs={lessonSlugs}
-            markdown={draftMarkdown}
             dirtyGraph={dirtyGraph}
-            dirtyLesson={dirtyLesson}
             saving={saving}
             status={status}
             onSelectNode={setSelectedId}
             onUpdateNode={updateNode}
-            onMarkdownChange={(value) => {
-              setDraftMarkdown(value)
-              setDirtyLesson(true)
-            }}
             onAddNode={addNode}
             onDeleteNode={deleteNode}
             onAddLink={addLink}
             onDeleteLink={deleteLink}
-              onSaveLesson={handleSaveLesson}
+            onUpdateLink={updateLink}
+            selectedLink={selectedLink}
+            onSelectLink={handleSelectLink}
+            onAutoLayout={handleAutoLayout}
             />
           </Suspense>
         ) : (
           <LessonPanel
-            open={Boolean(selectedId)}
-            title={selectedNode?.label ?? t.knowledgePointFallback}
-            markdown={markdown}
-            openHref={selectedNode ? `/courses/${course.id}/lessons/${selectedNode.id}` : undefined}
-            onClose={() => setSelectedId(null)}
+            open={Boolean(selectedId || selectedLinkObj)}
+            title={
+              selectedLinkObj
+                ? `${labelOfNode(selectedLinkObj.source)} → ${labelOfNode(selectedLinkObj.target)}`
+                : (selectedNode?.label ?? t.knowledgePointFallback)
+            }
+            markdown={
+              selectedLinkObj
+                ? selectedLinkObj.lesson
+                  ? (course.lessons[selectedLinkObj.lesson] ?? null)
+                  : null
+                : markdown
+            }
+            openHref={!selectedLinkObj && selectedNode ? `/courses/${course.id}/lessons/${selectedNode.id}` : undefined}
+            emptyHint={selectedLinkObj ? t.linkLessonEmpty : undefined}
+            onClose={() => {
+              setSelectedId(null)
+              setSelectedLink(null)
+            }}
           />
         )}
       </div>
