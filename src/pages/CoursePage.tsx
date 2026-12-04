@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { KnowledgeGraph } from '../components/KnowledgeGraph'
 import { LessonPanel } from '../components/LessonPanel'
+import { NodeSearch } from '../components/NodeSearch'
 import { SiteHeader } from '../components/SiteHeader'
 import { autoLayoutGraph, findNodePlacement, withFallbackPositions } from '../lib/graphLayout'
 import { getCourse } from '../lib/loadCourses'
@@ -48,6 +49,8 @@ export function CoursePage() {
   const [selectedLink, setSelectedLink] = useState<{ source: string; target: string } | null>(null)
 
   const [editMode, setEditMode] = useState(false)
+  // 编辑模式下节点课件预览浮层是否打开
+  const [previewOpen, setPreviewOpen] = useState(false)
   const [draftGraph, setDraftGraph] = useState<CourseGraph | null>(null)
   const [dirtyGraph, setDirtyGraph] = useState(false)
   const [focusRequest, setFocusRequest] = useState<{ nodeId: string; key: number } | null>(null)
@@ -60,6 +63,7 @@ export function CoursePage() {
     setSelectedId(null)
     setSelectedLink(null)
     setEditMode(false)
+    setPreviewOpen(false)
     setDraftGraph(null)
     setDirtyGraph(false)
     setStatus(null)
@@ -139,6 +143,9 @@ export function CoursePage() {
       setDraftGraph(withFirstNodeLocked(withFallbackPositions(course.graph)))
       setDirtyGraph(false)
       setStatus(null)
+    } else {
+      // 离开编辑时关掉课件预览浮层
+      setPreviewOpen(false)
     }
     setEditMode(!editMode)
   }
@@ -287,6 +294,14 @@ export function CoursePage() {
         <Link to="/" className="text-link">
           {t.backToGallery}
         </Link>
+        <NodeSearch
+          nodes={displayGraph.nodes}
+          onPick={(nodeId) => {
+            // 搜索命中：选中节点并请求视野平滑居中（key 保证重复搜索同一节点也会再次触发）
+            handleSelectNode(nodeId)
+            setFocusRequest({ nodeId, key: Date.now() })
+          }}
+        />
       </div>
 
       <div className="course-stage">
@@ -305,26 +320,39 @@ export function CoursePage() {
         </section>
 
         {editMode && GraphEditorPanel ? (
-          <Suspense fallback={null}>
-            <GraphEditorPanel
-              graph={displayGraph}
-            selectedNode={selectedNode}
-            lessonSlugs={lessonSlugs}
-            dirtyGraph={dirtyGraph}
-            saving={saving}
-            status={status}
-            onSelectNode={setSelectedId}
-            onUpdateNode={updateNode}
-            onAddNode={addNode}
-            onDeleteNode={deleteNode}
-            onAddLink={addLink}
-            onDeleteLink={deleteLink}
-            onUpdateLink={updateLink}
-            selectedLink={selectedLink}
-            onSelectLink={handleSelectLink}
-            onAutoLayout={handleAutoLayout}
+          <>
+            <Suspense fallback={null}>
+              <GraphEditorPanel
+                graph={displayGraph}
+              selectedNode={selectedNode}
+              lessonSlugs={lessonSlugs}
+              dirtyGraph={dirtyGraph}
+              saving={saving}
+              status={status}
+              onSelectNode={setSelectedId}
+              onUpdateNode={updateNode}
+              onAddNode={addNode}
+              onDeleteNode={deleteNode}
+              onAddLink={addLink}
+              onDeleteLink={deleteLink}
+              onUpdateLink={updateLink}
+              selectedLink={selectedLink}
+              onSelectLink={handleSelectLink}
+              onAutoLayout={handleAutoLayout}
+              previewOpen={previewOpen}
+              onTogglePreview={() => setPreviewOpen((open) => !open)}
+              />
+            </Suspense>
+            {/* 编辑时预览节点课件：内容随当前关联实时跟随（改选课件、切换节点都会刷新预览） */}
+            <LessonPanel
+              open={previewOpen && Boolean(selectedNode)}
+              title={selectedNode?.label ?? t.knowledgePointFallback}
+              markdown={markdown}
+              images={course.lessonImages}
+              dockSide="left"
+              onClose={() => setPreviewOpen(false)}
             />
-          </Suspense>
+          </>
         ) : (
           <LessonPanel
             open={Boolean(selectedId || selectedLinkObj)}
@@ -342,6 +370,7 @@ export function CoursePage() {
             }
             openHref={!selectedLinkObj && selectedNode ? `/courses/${course.id}/lessons/${selectedNode.id}` : undefined}
             emptyHint={selectedLinkObj ? t.linkLessonEmpty : undefined}
+            images={course.lessonImages}
             onClose={() => {
               setSelectedId(null)
               setSelectedLink(null)

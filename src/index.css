@@ -17,6 +17,14 @@
   --on-accent: #f0fdfa;
   --code-bg: #14212b;
   --code-ink: #e8eef2;
+  /* 代码高亮语义色（代码块在深浅两组主题下都是深底，故只定义这一套，见 .hljs-* 规则） */
+  --hl-keyword: #7dd3fc;
+  --hl-type: #5eead4;
+  --hl-string: #fbbf24;
+  --hl-number: #fb923c;
+  --hl-comment: #8496ab;
+  --hl-function: #a5b4fc;
+  --hl-meta: #f472b6;
   --inline-code-bg: rgba(15, 118, 110, 0.08);
   --scrollbar-thumb: rgba(20, 33, 43, 0.22);
   --scrollbar-thumb-hover: rgba(15, 118, 110, 0.5);
@@ -412,6 +420,24 @@ html {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.35rem 1.5rem 0.75rem;
+}
+
+/* 课程页顶部节点搜索：固定靠右宽度（覆盖 .search-select 的 flex:1，避免撑满整行） */
+.node-search.search-select {
+  flex: 0 1 18rem;
+  width: min(18rem, 100%);
+  z-index: 20;
+}
+
+.node-search-input {
+  width: 100%;
+}
+
+/* 下拉盖在图谱毛玻璃之上：用不透明底 + 自身模糊，避免透出画布显得像被盖住 */
+.node-search .search-select-list {
+  background: var(--paper);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
 }
 
 .text-link {
@@ -832,6 +858,11 @@ html {
   flex-shrink: 0;
 }
 
+/* 搜索下拉会向下溢出到图谱区：工具栏堆叠层级必须高于 course-stage，否则会被图谱毛玻璃盖住 */
+.course-page .course-toolbar {
+  z-index: 10;
+}
+
 .course-stage {
   position: relative;
   flex: 1;
@@ -1026,6 +1057,17 @@ html {
   color: var(--ink);
 }
 
+.ghost-btn.is-active {
+  background: var(--accent-hover);
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+.ghost-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .lesson-panel-content {
   flex: 1;
   min-height: 0;
@@ -1069,6 +1111,15 @@ html {
   text-underline-offset: 0.15em;
 }
 
+/* 课件插图：宽度不超过正文栏，保持比例；SVG 在深色底上也可读 */
+.lesson-panel-content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1rem 0;
+  border-radius: 12px;
+}
+
 .lesson-panel-content pre {
   overflow: auto;
   padding: 0.95rem 1rem;
@@ -1081,6 +1132,45 @@ html {
   background: transparent;
   padding: 0;
   color: inherit;
+}
+
+/* C/C++ 代码高亮（rehype-highlight 输出的 hljs 令牌着色；只作用于课件正文容器） */
+.lesson-panel-content .hljs-keyword,
+.lesson-panel-content .hljs-selector-tag,
+.lesson-panel-content .hljs-doctag {
+  color: var(--hl-keyword);
+}
+
+.lesson-panel-content .hljs-type,
+.lesson-panel-content .hljs-built_in,
+.lesson-panel-content .hljs-name {
+  color: var(--hl-type);
+}
+
+.lesson-panel-content .hljs-meta {
+  color: var(--hl-meta);
+}
+
+.lesson-panel-content .hljs-string,
+.lesson-panel-content .hljs-regexp,
+.lesson-panel-content .hljs-char {
+  color: var(--hl-string);
+}
+
+.lesson-panel-content .hljs-number,
+.lesson-panel-content .hljs-literal {
+  color: var(--hl-number);
+}
+
+.lesson-panel-content .hljs-title,
+.lesson-panel-content .hljs-title.function_,
+.lesson-panel-content .hljs-title.class_ {
+  color: var(--hl-function);
+}
+
+.lesson-panel-content .hljs-comment {
+  color: var(--hl-comment);
+  font-style: italic;
 }
 
 .lesson-panel-content table {

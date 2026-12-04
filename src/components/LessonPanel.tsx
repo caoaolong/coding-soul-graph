@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
-import ReactMarkdown from 'react-markdown'
 import { Link } from 'react-router-dom'
-import remarkGfm from 'remark-gfm'
+import { Markdown } from './Markdown'
 import { usePreferences } from '../lib/PreferencesContext'
 
 interface LessonPanelProps {
@@ -12,6 +11,10 @@ interface LessonPanelProps {
   openHref?: string
   /** 无课件内容时的替代提示（如连线课件未关联时用连线专属文案） */
   emptyHint?: string
+  /** 默认停靠侧；编辑模式预览浮层停在左侧，避免与右侧编辑面板重叠（拖动后按拖动位置为准） */
+  dockSide?: 'right' | 'left'
+  /** 课件插图相对路径 → 打包 URL，供 Markdown 改写 images/... 引用 */
+  images?: Record<string, string>
   onClose: () => void
 }
 
@@ -43,7 +46,7 @@ function clampGeometry(geo: WindowGeometry, parentWidth: number, parentHeight: n
   }
 }
 
-export function LessonPanel({ open, title, markdown, openHref, emptyHint, onClose }: LessonPanelProps) {
+export function LessonPanel({ open, title, markdown, openHref, emptyHint, dockSide = 'right', images, onClose }: LessonPanelProps) {
   const { t } = usePreferences()
   const panelRef = useRef<HTMLElement | null>(null)
   const sessionRef = useRef<DragSession | null>(null)
@@ -133,7 +136,9 @@ export function LessonPanel({ open, title, markdown, openHref, emptyHint, onClos
       style={
         geometry
           ? { left: geometry.x, top: geometry.y, width: geometry.width, height: geometry.height, right: 'auto', bottom: 'auto' }
-          : undefined
+          : dockSide === 'left'
+            ? { left: '1rem', right: 'auto' }
+            : undefined
       }
     >
       <div
@@ -176,7 +181,7 @@ export function LessonPanel({ open, title, markdown, openHref, emptyHint, onClos
 
       <div className="lesson-panel-content">
         {markdown ? (
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{markdown}</ReactMarkdown>
+          <Markdown images={images}>{markdown}</Markdown>
         ) : (
           <p className="lesson-empty">{emptyHint ?? t.lessonEmpty}</p>
         )}

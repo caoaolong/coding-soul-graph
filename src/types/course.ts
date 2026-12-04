@@ -37,4 +37,6 @@ export interface CourseGraph {
 export interface Course extends CourseMeta {
   graph: CourseGraph
   lessons: Record<string, string>
+  /** 课件插图：相对 lessons/ 的路径（如 images/foo.svg）→ Vite 打包后的可访问 URL */
+  lessonImages: Record<string, string>
 }

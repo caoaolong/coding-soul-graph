@@ -24,7 +24,8 @@ npm run dev
 ```text
 meta.json          # id / title / summary / cover
 graph.json         # nodes + links
-lessons/*.md       # 课件，文件名对应节点的 lesson 字段
+lessons/*.md           # 课件，文件名对应节点的 lesson 字段
+lessons/images/*       # 课件插图；Markdown 里写相对路径，如 ![](images/foo.svg)
 ```
 
 封面图放到 `public/covers/`，并在 `meta.json` 的 `cover` 中引用，例如 `/covers/my-course.svg`。

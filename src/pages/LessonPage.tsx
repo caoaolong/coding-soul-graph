@@ -1,6 +1,5 @@
-import ReactMarkdown from 'react-markdown'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import remarkGfm from 'remark-gfm'
+import { Markdown } from '../components/Markdown'
 import { SiteHeader } from '../components/SiteHeader'
 import { getCourse } from '../lib/loadCourses'
 import { usePreferences } from '../lib/PreferencesContext'
@@ -37,7 +36,7 @@ export function LessonPage() {
           </p>
           <div className="lesson-panel-content lesson-article-body">
             {markdown ? (
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{markdown}</ReactMarkdown>
+              <Markdown images={course.lessonImages}>{markdown}</Markdown>
             ) : (
               <p className="lesson-empty">{t.lessonEmpty}</p>
             )}

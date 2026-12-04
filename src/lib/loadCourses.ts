@@ -14,6 +14,13 @@ const lessonModules = import.meta.glob('../../content/courses/*/lessons/*.md', {
   eager: true,
 }) as Record<string, string>
 
+// 课件插图：以 URL 形式交给 Vite 打包进产物；Markdown 里的相对路径（如 images/foo.svg）渲染时再映射到这里
+const lessonImageModules = import.meta.glob('../../content/courses/*/lessons/images/**/*', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>
+
 function normalizePath(path: string): string {
   return path.replace(/\\/g, '/')
 }
@@ -44,6 +51,22 @@ function buildLessons(courseId: string): Record<string, string> {
   return lessons
 }
 
+/** 收集某门课 lessons/images/ 下的插图，键为相对 lessons/ 的路径（与 Markdown 里写的一致） */
+function buildLessonImages(courseId: string): Record<string, string> {
+  const images: Record<string, string> = {}
+  const marker = `/courses/${courseId}/lessons/`
+
+  for (const [path, url] of Object.entries(lessonImageModules)) {
+    const normalized = normalizePath(path)
+    const index = normalized.indexOf(marker)
+    if (index < 0) continue
+    const relative = normalized.slice(index + marker.length)
+    if (relative) images[relative] = url
+  }
+
+  return images
+}
+
 function loadAllCourses(): Course[] {
   const courses: Course[] = []
 
@@ -64,6 +87,7 @@ function loadAllCourses(): Course[] {
       cover: resolvePublicPath(mod.default.cover),
       graph: graphEntry[1].default,
       lessons: buildLessons(id),
+      lessonImages: buildLessonImages(id),
     })
   }
 

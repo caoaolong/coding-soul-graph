@@ -40,6 +40,9 @@ interface GraphEditorPanelProps {
   selectedLink: { source: string; target: string } | null
   onSelectLink: (link: { source: string; target: string } | null) => void
   onAutoLayout: () => void
+  /** 课件预览浮层是否打开（编辑时预览节点当前关联的课件正文） */
+  previewOpen: boolean
+  onTogglePreview: () => void
 }
 
 export function GraphEditorPanel({
@@ -59,6 +62,8 @@ export function GraphEditorPanel({
   selectedLink,
   onSelectLink,
   onAutoLayout,
+  previewOpen,
+  onTogglePreview,
 }: GraphEditorPanelProps) {
   const { t, resolvedTheme } = usePreferences()
   const [newLabel, setNewLabel] = useState('')
@@ -160,13 +165,24 @@ export function GraphEditorPanel({
 
           <div className="edit-field">
             <span>{t.lessonSlugField}</span>
-            <SearchableSelect
-              value={selectedNode.lesson ?? ''}
-              options={lessonOptions}
-              placeholder={t.lessonNoneOption}
-              ariaLabel={t.lessonSlugField}
-              onChange={(value) => onUpdateNode(selectedNode.id, { lesson: value || undefined })}
-            />
+            <div className="editor-row">
+              <SearchableSelect
+                value={selectedNode.lesson ?? ''}
+                options={lessonOptions}
+                placeholder={t.lessonNoneOption}
+                ariaLabel={t.lessonSlugField}
+                onChange={(value) => onUpdateNode(selectedNode.id, { lesson: value || undefined })}
+              />
+              <button
+                type="button"
+                className={`ghost-btn${previewOpen ? ' is-active' : ''}`}
+                aria-pressed={previewOpen}
+                disabled={!selectedNode.lesson}
+                onClick={onTogglePreview}
+              >
+                {t.previewLesson}
+              </button>
+            </div>
           </div>
 
           <div className="editor-row">
