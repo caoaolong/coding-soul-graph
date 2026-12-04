@@ -495,6 +495,30 @@
       "lesson": "uefi_protocol",
       "x": 99,
       "y": -428
+    },
+    {
+      "id": "node-26",
+      "label": "分段机制",
+      "variant": "default",
+      "lesson": "node-26",
+      "x": -23,
+      "y": 452
+    },
+    {
+      "id": "node-27",
+      "label": "全局描述符表",
+      "variant": "default",
+      "lesson": "node-27",
+      "x": 125,
+      "y": 600
+    },
+    {
+      "id": "node-28",
+      "label": "局部描述符表",
+      "variant": "default",
+      "lesson": "node-28",
+      "x": 335,
+      "y": 600
     }
   ],
   "links": [
@@ -785,6 +809,18 @@
     {
       "source": "uefi",
       "target": "protocol"
+    },
+    {
+      "source": "node",
+      "target": "node-26"
+    },
+    {
+      "source": "node-26",
+      "target": "node-27"
+    },
+    {
+      "source": "node-28",
+      "target": "node-26"
     }
   ]
 }

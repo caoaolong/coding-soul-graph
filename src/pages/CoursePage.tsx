@@ -69,7 +69,8 @@ export function CoursePage() {
     setStatus(null)
   }, [courseId])
 
-  const displayGraph: CourseGraph | null = course ? (editMode && draftGraph ? draftGraph : course.graph) : null
+  // 有草稿就用草稿（含退出编辑后）：自动保存不再触发 HMR 更新 course.graph，会话内以草稿为真相
+  const displayGraph: CourseGraph | null = course ? (draftGraph ?? course.graph) : null
 
   const selectedNode = useMemo(
     () => displayGraph?.nodes.find((node) => node.id === selectedId) ?? null,
@@ -106,9 +107,9 @@ export function CoursePage() {
     return [...set].sort((a, b) => a.localeCompare(b, 'zh-CN'))
   }, [course, displayGraph])
 
-  // 图谱自动保存：编辑态下草稿变脏后防抖写盘，不再需要手动保存按钮
+  // 图谱自动保存：草稿变脏后防抖写盘（不依赖 editMode，避免退出编辑时冲掉未落盘的改动）
   useEffect(() => {
-    if (!editMode || !dirtyGraph || !draftGraph || !course) return
+    if (!dirtyGraph || !draftGraph || !course) return
     setSaving(true)
     const timer = window.setTimeout(() => {
       const normalized = withFirstNodeLocked(draftGraph)
@@ -131,7 +132,7 @@ export function CoursePage() {
     return () => window.clearTimeout(timer)
     // draftGraph 每次变更都重置防抖计时；course.id/t 变化时用最新值保存
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editMode, dirtyGraph, draftGraph, course?.id])
+  }, [dirtyGraph, draftGraph, course?.id])
 
   if (!course || !displayGraph) {
     return <Navigate to="/" replace />
@@ -139,12 +140,12 @@ export function CoursePage() {
 
   const toggleEditMode = () => {
     if (!editMode) {
-      // 进入编辑时给缺坐标的节点补网格草稿坐标，并把首节点样式锁定为 error
-      setDraftGraph(withFirstNodeLocked(withFallbackPositions(course.graph)))
+      // 进入编辑：已有草稿则沿用（本会话已保存的改动），否则从课程数据建草稿；补缺坐标并锁定首节点样式
+      setDraftGraph((current) => withFirstNodeLocked(withFallbackPositions(current ?? course.graph)))
       setDirtyGraph(false)
       setStatus(null)
     } else {
-      // 离开编辑时关掉课件预览浮层
+      // 离开编辑时关掉课件预览浮层；草稿保留，浏览态继续显示刚编辑的结果
       setPreviewOpen(false)
     }
     setEditMode(!editMode)

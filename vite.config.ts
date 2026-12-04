@@ -147,4 +147,14 @@ function courseEditorPlugin(): Plugin {
 export default defineConfig(({ command }) => ({
   base: normalizeBase(process.env.BASE_PATH),
   plugins: command === 'serve' ? [react(), courseEditorPlugin()] : [react()],
+  server:
+    command === 'serve'
+      ? {
+          watch: {
+            // 编辑器自动写回 content/ 时不要触发 HMR：否则 eager 导入的 graph.json 会刷新课程页，
+            // 右侧编辑面板带着入场动画像「又打开了一次」。磁盘已是最新，页面以内存草稿为准。
+            ignored: ['**/content/courses/**'],
+          },
+        }
+      : undefined,
 }))
