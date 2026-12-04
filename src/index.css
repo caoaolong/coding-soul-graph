@@ -293,14 +293,12 @@ html {
 }
 
 .brand-mark {
+  flex-shrink: 0;
   width: 2.1rem;
   height: 2.1rem;
   border-radius: 0.7rem;
-  background:
-    radial-gradient(circle at 30% 30%, var(--accent-soft), transparent 55%),
-    linear-gradient(135deg, #0f766e, #155e75);
+  object-fit: cover;
   box-shadow: 0 8px 20px rgba(15, 118, 110, 0.28);
-  animation: pulse-mark 4.5s ease-in-out infinite;
 }
 
 .brand-text {
@@ -332,7 +330,7 @@ html {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 0.85rem;
+  gap: 1.5rem;
   padding: 2rem 0 2.5rem;
   animation: rise-in 700ms ease both;
 }
@@ -341,8 +339,10 @@ html {
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(3.2rem, 9vw, 6.4rem);
-  line-height: 0.95;
+  /* Coding Soul Graph 含 g/p 下伸部；行高过紧会压到下方导语 */
+  line-height: 1.2;
   letter-spacing: -0.03em;
+  padding-bottom: 0.12em;
 }
 
 .home-lead {

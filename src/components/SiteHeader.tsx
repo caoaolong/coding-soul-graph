@@ -15,9 +15,16 @@ export function SiteHeader({ eyebrow, trailingControls }: SiteHeaderProps) {
   return (
     <header className="site-header">
       <Link to="/" className="brand">
-        <span className="brand-mark" aria-hidden="true" />
+        <img
+          className="brand-mark"
+          src={`${import.meta.env.BASE_URL}logo.png`}
+          alt=""
+          width={34}
+          height={34}
+          decoding="async"
+        />
         <span className="brand-text">
-          <span className="brand-name">Soul Graph</span>
+          <span className="brand-name">Coding Soul Graph</span>
           <span className="brand-eyebrow">{eyebrow ?? t.brandEyebrow}</span>
         </span>
       </Link>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="HarnessOS 智能体操作系统封面">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#140c08"/>
+      <stop offset="100%" stop-color="#4a2c14"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="280" cy="220" r="48" fill="#2a1810" stroke="#fb923c" stroke-width="3"/>
+  <circle cx="280" cy="220" r="18" fill="#fdba74"/>
+  <circle cx="160" cy="140" r="28" fill="#2a1810" stroke="#fdba74" stroke-width="2.5"/>
+  <circle cx="400" cy="130" r="28" fill="#2a1810" stroke="#fdba74" stroke-width="2.5"/>
+  <circle cx="150" cy="310" r="28" fill="#2a1810" stroke="#fdba74" stroke-width="2.5"/>
+  <circle cx="410" cy="320" r="28" fill="#2a1810" stroke="#fdba74" stroke-width="2.5"/>
+  <g stroke="#fb923c" stroke-width="2" opacity="0.75">
+    <path d="M240 190 L185 158"/>
+    <path d="M320 185 L375 150"/>
+    <path d="M240 255 L175 290"/>
+    <path d="M322 258 L385 300"/>
+  </g>
+  <g fill="none" stroke="#fdba74" stroke-width="3" opacity="0.85">
+    <circle cx="650" cy="170" r="13"/>
+    <circle cx="720" cy="245" r="10"/>
+    <circle cx="630" cy="305" r="9"/>
+    <path d="M650 170 L720 245 L630 305"/>
+  </g>
+  <text x="64" y="440" fill="#fff7ed" font-family="Georgia, serif" font-size="40">HarnessOS · Agents</text>
+</svg>

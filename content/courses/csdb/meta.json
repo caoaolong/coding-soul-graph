@@ -1,0 +1,6 @@
+{
+  "id": "csdb",
+  "title": "CSDB 数据库",
+  "summary": "从存储引擎到查询优化，沿 CSDB 一路摸清关系型数据库的内核骨架。",
+  "cover": "/covers/csdb.svg"
+}

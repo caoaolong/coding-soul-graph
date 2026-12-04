@@ -1,0 +1,6 @@
+{
+  "id": "csgvm",
+  "title": "CSGVM Java 虚拟机",
+  "summary": "从类加载、字节码执行到垃圾回收，沿 CSGVM 走进一台 Java 虚拟机的实现。",
+  "cover": "/covers/csgvm.svg"
+}

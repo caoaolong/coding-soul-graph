@@ -14,7 +14,7 @@ export function HomePage() {
 
       <main className="home-main">
         <section className="home-hero">
-          <h1 className="home-brand">Soul Graph</h1>
+          <h1 className="home-brand">Coding Soul Graph</h1>
           <p className="home-lead">{t.homeLead}</p>
         </section>
 

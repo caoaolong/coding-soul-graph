@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="CSDB 数据库封面">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07101c"/>
+      <stop offset="100%" stop-color="#122a4a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <ellipse cx="260" cy="150" rx="150" ry="42" fill="none" stroke="#60a5fa" stroke-width="3"/>
+  <path d="M110 150 v140 c0 23 67 42 150 42 s150-19 150-42 V150" fill="none" stroke="#60a5fa" stroke-width="3"/>
+  <ellipse cx="260" cy="220" rx="150" ry="42" fill="none" stroke="#93c5fd" stroke-width="2" opacity="0.7"/>
+  <ellipse cx="260" cy="290" rx="150" ry="42" fill="none" stroke="#93c5fd" stroke-width="2" opacity="0.55"/>
+  <g fill="none" stroke="#93c5fd" stroke-width="2.5" opacity="0.85">
+    <circle cx="620" cy="170" r="12"/>
+    <circle cx="690" cy="240" r="10"/>
+    <circle cx="600" cy="300" r="9"/>
+    <path d="M620 170 L690 240 L600 300"/>
+  </g>
+  <text x="64" y="440" fill="#eff6ff" font-family="Georgia, serif" font-size="42">CSDB · Database</text>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="CSGVM Java 虚拟机封面">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#120a14"/>
+      <stop offset="100%" stop-color="#3b1d4a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect x="90" y="90" width="420" height="250" rx="16" fill="#1a1022" stroke="#c084fc" stroke-opacity="0.45"/>
+  <text x="120" y="155" fill="#e9d5ff" font-family="monospace" font-size="22">class Hello</text>
+  <text x="120" y="200" fill="#d8b4fe" font-family="monospace" font-size="20">  aload_0</text>
+  <text x="120" y="240" fill="#d8b4fe" font-family="monospace" font-size="20">  invokevirtual #2</text>
+  <text x="120" y="280" fill="#f5d0fe" font-family="monospace" font-size="20">  return</text>
+  <g fill="none" stroke="#e879f9" stroke-width="3" opacity="0.85">
+    <circle cx="640" cy="160" r="13"/>
+    <circle cx="710" cy="235" r="10"/>
+    <circle cx="620" cy="300" r="9"/>
+    <path d="M640 160 L710 235 L620 300"/>
+  </g>
+  <text x="64" y="440" fill="#faf5ff" font-family="Georgia, serif" font-size="42">CSGVM · JVM</text>
+</svg>

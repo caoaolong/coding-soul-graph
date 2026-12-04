@@ -56,7 +56,7 @@ const zh = {
   languageLabel: '语言',
   languageZh: '中文',
   languageEn: 'English',
-  documentTitle: 'Soul Graph · 知识图谱学堂',
+  documentTitle: 'Coding Soul Graph · 知识图谱学堂',
 }
 
 export type Translation = typeof zh
@@ -117,7 +117,7 @@ const en: Translation = {
   languageLabel: 'Language',
   languageZh: '中文',
   languageEn: 'English',
-  documentTitle: 'Soul Graph · Knowledge Graph Academy',
+  documentTitle: 'Coding Soul Graph · Knowledge Graph Academy',
 }
 
 export const translations: Record<Locale, Translation> = { zh, en }

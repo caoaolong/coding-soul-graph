@@ -1,0 +1,6 @@
+{
+  "id": "cpulse",
+  "title": "CPulse 推理引擎",
+  "summary": "从模型加载、算子调度到运行时优化，沿 CPulse 拆解推理引擎的关键路径。",
+  "cover": "/covers/cpulse.svg"
+}
