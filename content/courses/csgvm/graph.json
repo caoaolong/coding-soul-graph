@@ -1,4 +1,127 @@
 {
-  "nodes": [],
-  "links": []
+  "nodes": [
+    {
+      "id": "jvm",
+      "label": "Java虚拟机",
+      "short": "JVM",
+      "variant": "error",
+      "lesson": "jvm",
+      "x": -161,
+      "y": -122
+    },
+    {
+      "id": "node",
+      "label": "编译器",
+      "short": "Compiler",
+      "variant": "default",
+      "lesson": "node",
+      "x": 23,
+      "y": -17
+    },
+    {
+      "id": "node-2",
+      "label": "虚拟机",
+      "short": "VM",
+      "variant": "default",
+      "lesson": "node-2",
+      "x": -301,
+      "y": -204
+    },
+    {
+      "id": "node-3",
+      "label": "词法分析",
+      "variant": "default",
+      "lesson": "node-3",
+      "x": 160,
+      "y": -119
+    },
+    {
+      "id": "node-4",
+      "label": "语法分析",
+      "variant": "default",
+      "lesson": "node-4",
+      "x": 179,
+      "y": 27
+    },
+    {
+      "id": "node-5",
+      "label": "语义分析",
+      "variant": "default",
+      "lesson": "node-5",
+      "x": -102,
+      "y": 75
+    },
+    {
+      "id": "node-6",
+      "label": "代码生成",
+      "variant": "default",
+      "lesson": "node-6",
+      "x": 69,
+      "y": 190
+    },
+    {
+      "id": "node-7",
+      "label": "代码优化",
+      "variant": "default",
+      "lesson": "node-7",
+      "x": 26,
+      "y": -179
+    },
+    {
+      "id": "node-8",
+      "label": "中间表示树",
+      "short": "IR Tree",
+      "variant": "default",
+      "lesson": "node-8",
+      "x": 106,
+      "y": 348
+    },
+    {
+      "id": "node-9",
+      "label": "词元",
+      "short": "Token",
+      "variant": "default",
+      "lesson": "compiler_token",
+      "x": 370,
+      "y": -119
+    }
+  ],
+  "links": [
+    {
+      "source": "jvm",
+      "target": "node"
+    },
+    {
+      "source": "jvm",
+      "target": "node-2"
+    },
+    {
+      "source": "node",
+      "target": "node-3"
+    },
+    {
+      "source": "node",
+      "target": "node-4"
+    },
+    {
+      "source": "node",
+      "target": "node-5"
+    },
+    {
+      "source": "node",
+      "target": "node-6"
+    },
+    {
+      "source": "node",
+      "target": "node-7"
+    },
+    {
+      "source": "node-6",
+      "target": "node-8"
+    },
+    {
+      "source": "node-3",
+      "target": "node-9"
+    }
+  ]
 }

@@ -11,9 +11,12 @@ import { localeHtmlLang, translations, type Locale, type Translation } from '../
 
 export type ThemePreference = 'light' | 'dark' | 'system'
 export type ResolvedTheme = 'light' | 'dark'
+/** 图谱节点标签显示方式：全称（label）或简称（short，缺失时回退全称） */
+export type NodeLabelMode = 'full' | 'short'
 
 const THEME_KEY = 'soul-graph:theme'
 const LOCALE_KEY = 'soul-graph:locale'
+const NODE_LABEL_KEY = 'soul-graph:node-label-mode'
 
 interface PreferencesValue {
   themePreference: ThemePreference
@@ -21,6 +24,8 @@ interface PreferencesValue {
   setThemePreference: (theme: ThemePreference) => void
   locale: Locale
   setLocale: (locale: Locale) => void
+  nodeLabelMode: NodeLabelMode
+  setNodeLabelMode: (mode: NodeLabelMode) => void
   t: Translation
 }
 
@@ -43,6 +48,14 @@ function readLocale(): Locale {
   }
 }
 
+function readNodeLabelMode(): NodeLabelMode {
+  try {
+    return window.localStorage.getItem(NODE_LABEL_KEY) === 'short' ? 'short' : 'full'
+  } catch {
+    return 'full'
+  }
+}
+
 function systemTheme(): ResolvedTheme {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
@@ -51,6 +64,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [themePreference, setThemePreferenceState] = useState<ThemePreference>(readThemePreference)
   const [systemResolved, setSystemResolved] = useState<ResolvedTheme>(systemTheme)
   const [locale, setLocaleState] = useState<Locale>(readLocale)
+  const [nodeLabelMode, setNodeLabelModeState] = useState<NodeLabelMode>(readNodeLabelMode)
 
   const resolvedTheme: ResolvedTheme =
     themePreference === 'system' ? systemResolved : themePreference
@@ -91,6 +105,15 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const setNodeLabelMode = useCallback((mode: NodeLabelMode) => {
+    setNodeLabelModeState(mode)
+    try {
+      window.localStorage.setItem(NODE_LABEL_KEY, mode)
+    } catch {
+      // 隐私模式等场景下无法持久化时，仅保留本次会话内的选择
+    }
+  }, [])
+
   const value = useMemo<PreferencesValue>(
     () => ({
       themePreference,
@@ -98,9 +121,11 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       setThemePreference,
       locale,
       setLocale,
+      nodeLabelMode,
+      setNodeLabelMode,
       t: translations[locale],
     }),
-    [themePreference, resolvedTheme, setThemePreference, locale, setLocale],
+    [themePreference, resolvedTheme, setThemePreference, locale, setLocale, nodeLabelMode, setNodeLabelMode],
   )
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>

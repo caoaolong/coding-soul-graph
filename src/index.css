@@ -240,6 +240,8 @@ html {
   justify-content: space-between;
   gap: 0.85rem 1.25rem;
   padding: 1.25rem 1.75rem 0.5rem;
+  /* 设置面板向下溢出到工具栏与图谱区：页头层级必须高于 .course-toolbar / .course-stage，否则会被盖住 */
+  z-index: 20;
 }
 
 .preference-controls {
@@ -284,6 +286,105 @@ html {
 .ghost-btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* 右上角设置入口：齿轮按钮 + 下拉面板 */
+.settings-menu {
+  position: relative;
+  display: inline-flex;
+}
+
+.settings-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink-soft);
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.settings-btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  transition: transform 260ms ease;
+}
+
+.settings-btn:hover {
+  color: var(--ink);
+  border-color: var(--accent-border);
+}
+
+.settings-btn:hover svg {
+  transform: rotate(45deg);
+}
+
+.settings-btn.is-open {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-hover);
+}
+
+.settings-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.settings-panel {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  z-index: 30;
+  display: grid;
+  gap: 0.7rem;
+  width: 17rem;
+  max-width: calc(100vw - 2.5rem);
+  padding: 1rem 1.05rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel-strong);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--shadow);
+}
+
+.settings-panel-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.settings-field {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.settings-field-label {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.settings-panel .pref-group {
+  display: flex;
+  width: 100%;
+}
+
+.settings-panel .pref-btn {
+  flex: 1;
+  text-align: center;
+}
+
+.settings-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.55;
 }
 
 .brand {
@@ -1110,9 +1211,11 @@ html {
   text-underline-offset: 0.15em;
 }
 
-/* 课件插图：宽度不超过正文栏，保持比例；SVG 在深色底上也可读 */
+/* 课件插图：铺满正文栏。语雀导出的 SVG 固有宽度只有 200~600px，
+   按原尺寸显示在 700px 栏里文字会小到看不清，所以一律拉满，等比缩放由 viewBox 保证。 */
 .lesson-panel-content img {
   display: block;
+  width: 100%;
   max-width: 100%;
   height: auto;
   margin: 1rem 0;

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { usePreferences } from '../lib/PreferencesContext'
 import { PreferenceControls } from './PreferenceControls'
+import { SettingsMenu } from './SettingsMenu'
 
 interface SiteHeaderProps {
   eyebrow?: string
@@ -32,6 +33,7 @@ export function SiteHeader({ eyebrow, trailingControls }: SiteHeaderProps) {
       <div className="site-header-controls">
         <PreferenceControls />
         {trailingControls}
+        <SettingsMenu />
       </div>
     </header>
   )

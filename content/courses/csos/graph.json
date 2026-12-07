@@ -19,6 +19,7 @@
     {
       "id": "framebuffer",
       "label": "FrameBuffer",
+      "short": "FB",
       "variant": "default",
       "lesson": "framebuffer",
       "x": 268,
@@ -27,6 +28,7 @@
     {
       "id": "node-2",
       "label": "设备驱动",
+      "short": "驱动",
       "variant": "primary",
       "lesson": "node-2",
       "x": 138,
@@ -35,6 +37,7 @@
     {
       "id": "gpu",
       "label": "GPU驱动",
+      "short": "GPU",
       "variant": "default",
       "lesson": "gpu",
       "x": 203,
@@ -43,6 +46,7 @@
     {
       "id": "node-3",
       "label": "矢量字体",
+      "short": "矢量",
       "variant": "default",
       "lesson": "node-3",
       "x": 263,
@@ -51,6 +55,7 @@
     {
       "id": "node-4",
       "label": "点阵字体",
+      "short": "点阵",
       "variant": "default",
       "lesson": "node-4",
       "x": 364,
@@ -59,6 +64,7 @@
     {
       "id": "node-5",
       "label": "虚拟文件系统",
+      "short": "VFS",
       "variant": "primary",
       "lesson": "node-5",
       "x": 14,
@@ -75,6 +81,7 @@
     {
       "id": "node-7",
       "label": "任务调度",
+      "short": "调度",
       "variant": "default",
       "lesson": "node-7",
       "x": -416,
@@ -83,6 +90,7 @@
     {
       "id": "node-8",
       "label": "内存管理",
+      "short": "内存",
       "variant": "default",
       "lesson": "node-8",
       "x": -504,
@@ -91,6 +99,7 @@
     {
       "id": "node-9",
       "label": "磁盘驱动",
+      "short": "磁盘",
       "variant": "default",
       "lesson": "node-9",
       "x": 425,
@@ -99,6 +108,7 @@
     {
       "id": "node-10",
       "label": "文件系统",
+      "short": "FS",
       "variant": "primary",
       "lesson": "node-10",
       "x": 175,
@@ -109,8 +119,8 @@
       "label": "FAT32",
       "variant": "default",
       "lesson": "fat32",
-      "x": 80,
-      "y": -329
+      "x": 23,
+      "y": -325
     },
     {
       "id": "ext4",
@@ -123,6 +133,7 @@
     {
       "id": "node-11",
       "label": "磁盘分区",
+      "short": "分区",
       "variant": "primary",
       "lesson": "node-11",
       "x": 325,
@@ -131,6 +142,7 @@
     {
       "id": "node-12",
       "label": "系统调用",
+      "short": "syscall",
       "variant": "primary",
       "lesson": "node-12",
       "x": -239,
@@ -147,6 +159,7 @@
     {
       "id": "node-14",
       "label": "传输协议",
+      "short": "协议",
       "variant": "primary",
       "lesson": "node-14",
       "x": 672,
@@ -219,6 +232,7 @@
     {
       "id": "node-15",
       "label": "命令接口",
+      "short": "命令",
       "variant": "primary",
       "lesson": "node-15",
       "x": 620,
@@ -229,16 +243,16 @@
       "label": "ATA",
       "variant": "default",
       "lesson": "ata",
-      "x": 786,
-      "y": -58
+      "x": 746,
+      "y": -52
     },
     {
       "id": "scsi",
       "label": "SCSI",
       "variant": "default",
       "lesson": "scsi",
-      "x": 710,
-      "y": -44
+      "x": 678,
+      "y": 21
     },
     {
       "id": "ata-pio-mode",
@@ -251,18 +265,20 @@
     {
       "id": "node-16",
       "label": "系统引导",
+      "short": "引导",
       "variant": "success",
       "lesson": "node-16",
-      "x": -138,
-      "y": -278
+      "x": -175,
+      "y": -297
     },
     {
       "id": "legacy-bios",
       "label": "Legacy BIOS",
+      "short": "BIOS",
       "variant": "default",
       "lesson": "legacy-bios",
-      "x": -238,
-      "y": -346
+      "x": -336,
+      "y": -445
     },
     {
       "id": "uefi",
@@ -291,6 +307,7 @@
     {
       "id": "node-18",
       "label": "物理内存管理",
+      "short": "PMM",
       "variant": "default",
       "lesson": "node-18",
       "x": -741,
@@ -299,6 +316,7 @@
     {
       "id": "node-19",
       "label": "虚拟内存管理",
+      "short": "VMM",
       "variant": "default",
       "lesson": "node-19",
       "x": -672,
@@ -314,15 +332,26 @@
     },
     {
       "id": "node-20",
-      "label": "中断描述符表条目",
+      "label": "中断描述符表",
+      "short": "IDT",
       "variant": "default",
-      "lesson": "node-20",
-      "x": -376,
-      "y": 722
+      "lesson": "kernel_idt",
+      "x": -517,
+      "y": 702
+    },
+    {
+      "id": "pic",
+      "label": "可编程中断控制器",
+      "short": "PIC",
+      "variant": "default",
+      "lesson": "kernel_pic",
+      "x": -455,
+      "y": 585
     },
     {
       "id": "node-21",
       "label": "缺页异常",
+      "short": "#PF",
       "variant": "warning",
       "lesson": "node-21",
       "x": -420,
@@ -331,6 +360,7 @@
     {
       "id": "node-22",
       "label": "实现方式",
+      "short": "实现",
       "variant": "default",
       "lesson": "node-22",
       "x": -223,
@@ -339,6 +369,7 @@
     {
       "id": "node-23",
       "label": "进程相关",
+      "short": "进程",
       "variant": "default",
       "lesson": "node-23",
       "x": -288,
@@ -363,6 +394,7 @@
     {
       "id": "copy-on-write",
       "label": "Copy-on-Write",
+      "short": "COW",
       "variant": "default",
       "lesson": "copy-on-write",
       "x": -452,
@@ -371,6 +403,7 @@
     {
       "id": "demand-paging",
       "label": "Demand Paging",
+      "short": "按需分页",
       "variant": "default",
       "lesson": "demand-paging",
       "x": -374,
@@ -387,6 +420,7 @@
     {
       "id": "api",
       "label": "UEFI 内存API",
+      "short": "内存API",
       "variant": "primary",
       "lesson": "api",
       "x": -134,
@@ -395,6 +429,7 @@
     {
       "id": "node-24",
       "label": "按字节分配",
+      "short": "字节",
       "variant": "default",
       "lesson": "node-24",
       "x": -95,
@@ -403,6 +438,7 @@
     {
       "id": "node-25",
       "label": "按页分配",
+      "short": "页",
       "variant": "default",
       "lesson": "node-25",
       "x": -244,
@@ -461,8 +497,8 @@
       "label": "GPT",
       "variant": "default",
       "lesson": "gpt",
-      "x": 158,
-      "y": -419
+      "x": 255,
+      "y": -510
     },
     {
       "id": "system-table",
@@ -485,8 +521,8 @@
       "label": "ESP",
       "variant": "default",
       "lesson": "uefi_esp",
-      "x": 69,
-      "y": -452
+      "x": 149,
+      "y": -366
     },
     {
       "id": "protocol",
@@ -499,6 +535,7 @@
     {
       "id": "node-26",
       "label": "分段机制",
+      "short": "分段",
       "variant": "default",
       "lesson": "node-26",
       "x": -117,
@@ -507,22 +544,25 @@
     {
       "id": "node-27",
       "label": "全局描述符表",
+      "short": "GDT",
       "variant": "default",
-      "lesson": "node-27",
-      "x": -94,
-      "y": 566
+      "lesson": "kernel_gdt",
+      "x": -122,
+      "y": 593
     },
     {
       "id": "node-28",
       "label": "局部描述符表",
+      "short": "LDT",
       "variant": "default",
       "lesson": "node-28",
-      "x": -33,
-      "y": 534
+      "x": 32,
+      "y": 487
     },
     {
       "id": "higher-half-kernel",
       "label": "Higher-Half Kernel",
+      "short": "HHK",
       "variant": "default",
       "lesson": "kernel_hhk",
       "x": -250,
@@ -531,6 +571,7 @@
     {
       "id": "node-29",
       "label": "分页机制",
+      "short": "分页",
       "variant": "default",
       "lesson": "node-29",
       "x": -772,
@@ -539,6 +580,7 @@
     {
       "id": "node-30",
       "label": "内存位图",
+      "short": "位图",
       "variant": "default",
       "lesson": "node-30",
       "x": -884,
@@ -547,6 +589,7 @@
     {
       "id": "node-31",
       "label": "伙伴系统",
+      "short": "伙伴",
       "variant": "default",
       "lesson": "node-31",
       "x": -880,
@@ -555,10 +598,20 @@
     {
       "id": "node-32",
       "label": "任务状态段",
+      "short": "TSS",
       "variant": "default",
       "lesson": "node-32",
       "x": -522,
       "y": 201
+    },
+    {
+      "id": "node-33",
+      "label": "全局描述符表寄存器",
+      "short": "GDTR",
+      "variant": "default",
+      "lesson": "node-33",
+      "x": 1,
+      "y": 677
     }
   ],
   "links": [
@@ -743,6 +796,14 @@
       "target": "node-20"
     },
     {
+      "source": "node-6",
+      "target": "pic"
+    },
+    {
+      "source": "pic",
+      "target": "node-20"
+    },
+    {
       "source": "node-20",
       "target": "node-21"
     },
@@ -885,6 +946,10 @@
     {
       "source": "node-7",
       "target": "node-32"
+    },
+    {
+      "source": "node-27",
+      "target": "node-33"
     }
   ]
 }

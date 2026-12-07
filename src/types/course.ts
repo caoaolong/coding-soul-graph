@@ -12,6 +12,8 @@ export const NODE_VARIANTS: NodeVariant[] = ['primary', 'success', 'warning', 'e
 export interface GraphNode {
   id: string
   label: string
+  /** 节点简称：设置中切换为「简称」时显示，留空则回退到 label */
+  short?: string
   /** 节点样式：primary / success / warning / error / default / secondary */
   variant: NodeVariant
   /** 对应 content/.../lessons 下的 markdown 文件名（不含 .md） */

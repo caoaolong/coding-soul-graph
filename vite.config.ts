@@ -14,6 +14,7 @@ const SLUG_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-_]*$/
 interface IncomingGraphNode {
   id?: unknown
   label?: unknown
+  short?: unknown
   variant?: unknown
   lesson?: unknown
   x?: unknown
@@ -51,7 +52,7 @@ function sendJson(res: { statusCode?: number; setHeader?: (k: string, v: string)
 
 const NODE_VARIANTS = new Set(['primary', 'success', 'warning', 'error', 'default', 'secondary'])
 
-function validateGraph(data: unknown): { nodes: Array<{ id: string; label: string; variant: string; lesson?: string; x?: number; y?: number }>; links: Array<{ source: string; target: string; label?: string; lesson?: string }> } {
+function validateGraph(data: unknown): { nodes: Array<{ id: string; label: string; short?: string; variant: string; lesson?: string; x?: number; y?: number }>; links: Array<{ source: string; target: string; label?: string; lesson?: string }> } {
   const graph = data as { nodes?: IncomingGraphNode[]; links?: IncomingGraphLink[] }
   if (!Array.isArray(graph.nodes) || !Array.isArray(graph.links)) throw new Error('图谱数据格式不正确')
 
@@ -67,9 +68,15 @@ function validateGraph(data: unknown): { nodes: Array<{ id: string; label: strin
     if (node.lesson !== undefined && (typeof node.lesson !== 'string' || !SLUG_PATTERN.test(node.lesson))) {
       throw new Error(`节点「${node.id}」的课件名不合法`)
     }
+    if (node.short !== undefined && typeof node.short !== 'string') {
+      throw new Error(`节点「${node.id}」的简称不合法`)
+    }
+    const short = typeof node.short === 'string' ? node.short.trim() : ''
     return {
       id: node.id,
       label: node.label.trim(),
+      // 简称留空即视为未填写，直接丢弃，读取时回退到 label
+      ...(short ? { short } : {}),
       variant: node.variant,
       ...(typeof node.lesson === 'string' ? { lesson: node.lesson } : {}),
       // 手动布局坐标：有限数字才保留并取整，非法值直接丢弃
@@ -143,18 +150,35 @@ function courseEditorPlugin(): Plugin {
   }
 }
 
+// 课程/课件的 glob 收集入口：内容文件变动时它必须重新 transform，否则列表停在旧快照
+const LOAD_COURSES_FILE = path.join(process.cwd(), 'src', 'lib', 'loadCourses.ts')
+
+/**
+ * 内容热更新：content/courses/ 下的课件/插图变更（新增 md、改图）需要整页重载，
+ * 让 import.meta.glob 的 eager 模块重新收集；而 graph.json 是编辑器自动写回的，
+ * 磁盘已是最新、页面以内存草稿为准，刷新只会让编辑面板带着入场动画“又打开一次”，所以跳过。
+ */
+function contentReloadPlugin(): Plugin {
+  return {
+    name: 'soul-graph-content-reload',
+    apply: 'serve',
+    handleHotUpdate({ file, server }) {
+      const normalized = file.replace(/\\/g, '/')
+      if (!normalized.includes('/content/courses/')) return
+      if (normalized.endsWith('/graph.json')) return []
+
+      // glob 收集模块本身不会因为「新文件出现」被失效，手动作废后再整页重载，新课件才会进列表
+      for (const mod of server.moduleGraph.getModulesByFile(LOAD_COURSES_FILE) ?? []) {
+        server.moduleGraph.invalidateModule(mod)
+      }
+      server.ws.send({ type: 'full-reload' })
+      return []
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ command }) => ({
   base: normalizeBase(process.env.BASE_PATH),
-  plugins: command === 'serve' ? [react(), courseEditorPlugin()] : [react()],
-  server:
-    command === 'serve'
-      ? {
-          watch: {
-            // 编辑器自动写回 content/ 时不要触发 HMR：否则 eager 导入的 graph.json 会刷新课程页，
-            // 右侧编辑面板带着入场动画像「又打开了一次」。磁盘已是最新，页面以内存草稿为准。
-            ignored: ['**/content/courses/**'],
-          },
-        }
-      : undefined,
+  plugins: command === 'serve' ? [react(), courseEditorPlugin(), contentReloadPlugin()] : [react()],
 }))

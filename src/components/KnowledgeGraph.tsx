@@ -127,7 +127,7 @@ const MAX_ZOOM = 3
 const CLICK_THRESHOLD = 5
 
 export function KnowledgeGraph({ graph, selectedId, onSelect, selectedLink, onSelectLink, editable = false, onNodeMove, focusRequest, fitRequest }: KnowledgeGraphProps) {
-  const { resolvedTheme } = usePreferences()
+  const { resolvedTheme, nodeLabelMode } = usePreferences()
   const palette = graphPalettes[resolvedTheme]
 
   const containerRef = useRef<HTMLDivElement>(null)
@@ -148,8 +148,8 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, selectedLink, onSe
   const [ready, setReady] = useState(false)
 
   // 事件回调在 Pixi 初始化时只绑定一次，最新 props 统一从 ref 读，避免反复解绑
-  const propsRef = useRef({ graph, selectedId, selectedLink, editable, onSelect, onSelectLink, onNodeMove, palette, resolvedTheme })
-  propsRef.current = { graph, selectedId, selectedLink, editable, onSelect, onSelectLink, onNodeMove, palette, resolvedTheme }
+  const propsRef = useRef({ graph, selectedId, selectedLink, editable, onSelect, onSelectLink, onNodeMove, palette, resolvedTheme, nodeLabelMode })
+  propsRef.current = { graph, selectedId, selectedLink, editable, onSelect, onSelectLink, onNodeMove, palette, resolvedTheme, nodeLabelMode }
   const buildSceneRef = useRef<() => void>(() => {})
 
   const applyView = useCallback(() => {
@@ -259,7 +259,7 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, selectedLink, onSe
   const buildScene = useCallback(() => {
     const nodeLayer = nodeLayerRef.current
     if (!nodeLayer) return
-    const { graph: currentGraph, selectedId: currentSelected, palette: currentPalette, resolvedTheme: theme } = propsRef.current
+    const { graph: currentGraph, selectedId: currentSelected, palette: currentPalette, resolvedTheme: theme, nodeLabelMode: labelMode } = propsRef.current
     const accent = ACCENTS[theme]
 
     const neighborIds = new Set<string>()
@@ -369,8 +369,10 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, selectedLink, onSe
       }
 
       // 文字标签：节点下方居中，随画布一起缩放，与旧版保持一致
+      // 设置里选了「简称」时优先用 short，未填写的节点回退到全称
+      const shortLabel = node.short?.trim()
       const label = new Text({
-        text: node.label || node.id,
+        text: (labelMode === 'short' && shortLabel ? shortLabel : node.label) || node.id,
         style: new TextStyle({
           fontFamily: 'system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
           fontSize: 11,
@@ -785,7 +787,7 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, selectedLink, onSe
     if (!ready) return
     if (!editable) multiSelectedRef.current = new Set()
     buildScene()
-  }, [ready, buildScene, editable, graph, selectedId, selectedLink, palette])
+  }, [ready, buildScene, editable, graph, selectedId, selectedLink, palette, nodeLabelMode])
 
   // 只在切换课程（首个节点变化）时适配一次视野；编辑新增/删除节点不重适配，避免抢掉新建聚焦且画面跳动
   useEffect(() => {

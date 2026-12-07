@@ -139,6 +139,16 @@ export function GraphEditorPanel({
             />
           </label>
 
+          <label className="edit-field">
+            <span>{t.nodeShortField}</span>
+            <input
+              className="edit-input"
+              value={selectedNode.short ?? ''}
+              placeholder={t.nodeShortPlaceholder}
+              onChange={(event) => onUpdateNode(selectedNode.id, { short: event.target.value || undefined })}
+            />
+          </label>
+
           <div className="edit-field">
             <span>{t.nodeVariantField}</span>
             <div className="variant-picker" role="radiogroup" aria-label={t.nodeVariantField}>

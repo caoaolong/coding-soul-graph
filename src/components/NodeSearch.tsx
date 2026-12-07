@@ -8,7 +8,7 @@ interface NodeSearchProps {
 }
 
 /**
- * 课程页顶部的节点模糊搜索：按名称/id 包含匹配（不区分大小写），
+ * 课程页顶部的节点模糊搜索：按名称 / 简称 / id 包含匹配（不区分大小写），
  * 回车或点选结果后交给页面选中该节点并平滑聚焦视野。
  */
 export function NodeSearch({ nodes, onPick }: NodeSearchProps) {
@@ -21,9 +21,11 @@ export function NodeSearch({ nodes, onPick }: NodeSearchProps) {
   const filtered = useMemo(() => {
     const keyword = query.trim().toLowerCase()
     if (!keyword) return nodes
-    return nodes.filter(
-      (node) => node.label.toLowerCase().includes(keyword) || node.id.toLowerCase().includes(keyword),
-    )
+    return nodes.filter((node) => {
+      // 简称也参与匹配：图面只显示 GDT 时，输入简称也能搜到
+      const short = node.short?.toLowerCase() ?? ''
+      return node.label.toLowerCase().includes(keyword) || node.id.toLowerCase().includes(keyword) || short.includes(keyword)
+    })
   }, [nodes, query])
 
   const close = () => {
