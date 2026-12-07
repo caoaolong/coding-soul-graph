@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="414" viewBox="0 0 680 414" role="img" style="color-scheme: light dark">
+  <title>HotSpot 运行时结构</title>
+  <desc>JVM 进程包含类加载子系统、运行时数据区与执行引擎；验证器读取 StackMapTable 做字节码类型检查，运行时数据区按线程共享与私有划分。</desc>
+  <defs>
+    <marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" style="fill:light-dark(#57606a,#9198a1)"/>
+    </marker>
+  </defs>
+  <style>
+    .box { fill: light-dark(#ffffff,#161b22); stroke: light-dark(#8c959f,#484f58); stroke-width: 1; }
+    .panel { fill: light-dark(#f6f8fa,#1c2128); stroke: light-dark(#d0d7de,#3d444d); stroke-width: 1; }
+    .th { font: 600 14px 'Segoe UI','Microsoft YaHei',sans-serif; fill: light-dark(#1f2328,#e6edf3); }
+    .ts { font: 12px 'Segoe UI','Microsoft YaHei',sans-serif; fill: light-dark(#57606a,#9198a1); }
+    .arr { stroke: light-dark(#57606a,#9198a1); stroke-width: 1.5; marker-end: url(#arrowhead); }
+    g.c-blue rect { fill: light-dark(#ddf4ff,#0d2d47); stroke: light-dark(#0969da,#58a6ff); stroke-width: 1; }
+    g.c-teal rect { fill: light-dark(#dafbe1,#0f2f1e); stroke: light-dark(#1a7f37,#56d364); stroke-width: 1; }
+  </style>
+
+  <text class="ts" x="40" y="28">HotSpot 运行时 · JVM 进程 · 输入为 Class 文件</text>
+
+  <rect class="panel" x="40" y="44" width="600" height="326" rx="20" stroke-width="1"/>
+
+  <rect class="panel" x="60" y="60" width="560" height="82" rx="12" stroke-width="1"/>
+  <text class="th" x="76" y="78">类加载子系统</text>
+  <g>
+    <rect class="box" x="76" y="90" width="124" height="44" rx="8" stroke-width="1"/>
+    <text class="th" x="138" y="106" text-anchor="middle" dominant-baseline="central">加载</text>
+    <text class="ts" x="138" y="124" text-anchor="middle" dominant-baseline="central">查找字节流</text>
+  </g>
+  <g class="c-blue">
+    <rect x="212" y="90" width="124" height="44" rx="8" stroke-width="1"/>
+    <text class="th" x="274" y="106" text-anchor="middle" dominant-baseline="central">验证 Verifier</text>
+    <text class="ts" x="274" y="124" text-anchor="middle" dominant-baseline="central">读 StackMapTable</text>
+  </g>
+  <g>
+    <rect class="box" x="348" y="90" width="124" height="44" rx="8" stroke-width="1"/>
+    <text class="th" x="410" y="106" text-anchor="middle" dominant-baseline="central">准备 / 解析</text>
+    <text class="ts" x="410" y="124" text-anchor="middle" dominant-baseline="central">符号引用 → 直接引用</text>
+  </g>
+  <g>
+    <rect class="box" x="484" y="90" width="124" height="44" rx="8" stroke-width="1"/>
+    <text class="th" x="546" y="106" text-anchor="middle" dominant-baseline="central">初始化</text>
+    <text class="ts" x="546" y="124" text-anchor="middle" dominant-baseline="central">执行 &lt;clinit&gt;</text>
+  </g>
+
+  <rect class="panel" x="60" y="154" width="560" height="120" rx="12" stroke-width="1"/>
+  <text class="th" x="76" y="172">运行时数据区</text>
+  <text class="ts" x="76" y="204" dominant-baseline="central">线程共享</text>
+  <g>
+    <rect class="box" x="148" y="186" width="224" height="36" rx="8" stroke-width="1"/>
+    <text class="ts" x="260" y="204" text-anchor="middle" dominant-baseline="central">堆 · 对象与数组</text>
+  </g>
+  <g>
+    <rect class="box" x="384" y="186" width="224" height="36" rx="8" stroke-width="1"/>
+    <text class="ts" x="496" y="204" text-anchor="middle" dominant-baseline="central">元空间 · 类元数据 / 常量池</text>
+  </g>
+  <text class="ts" x="76" y="248" dominant-baseline="central">线程私有</text>
+  <g>
+    <rect class="box" x="148" y="230" width="145" height="36" rx="8" stroke-width="1"/>
+    <text class="ts" x="220" y="248" text-anchor="middle" dominant-baseline="central">虚拟机栈 · 栈帧</text>
+  </g>
+  <g>
+    <rect class="box" x="305" y="230" width="145" height="36" rx="8" stroke-width="1"/>
+    <text class="ts" x="377" y="248" text-anchor="middle" dominant-baseline="central">程序计数器</text>
+  </g>
+  <g>
+    <rect class="box" x="462" y="230" width="146" height="36" rx="8" stroke-width="1"/>
+    <text class="ts" x="535" y="248" text-anchor="middle" dominant-baseline="central">本地方法栈</text>
+  </g>
+
+  <rect class="panel" x="60" y="286" width="560" height="72" rx="12" stroke-width="1"/>
+  <text class="th" x="76" y="302">执行引擎与支撑机制</text>
+  <g>
+    <rect class="box" x="76" y="312" width="124" height="40" rx="8" stroke-width="1"/>
+    <text class="ts" x="138" y="332" text-anchor="middle" dominant-baseline="central">解释器</text>
+  </g>
+  <g>
+    <rect class="box" x="212" y="312" width="124" height="40" rx="8" stroke-width="1"/>
+    <text class="ts" x="274" y="332" text-anchor="middle" dominant-baseline="central">模板解释器 / C1·C2</text>
+  </g>
+  <g>
+    <rect class="box" x="348" y="312" width="124" height="40" rx="8" stroke-width="1"/>
+    <text class="ts" x="410" y="332" text-anchor="middle" dominant-baseline="central">垃圾回收 GC</text>
+  </g>
+  <g>
+    <rect class="box" x="484" y="312" width="124" height="40" rx="8" stroke-width="1"/>
+    <text class="ts" x="546" y="332" text-anchor="middle" dominant-baseline="central">异常处理 / 异常表</text>
+  </g>
+
+  <text class="ts" x="40" y="392">Verifier 用 StackMapTable 做类型检查；major 49 绕过它，等于跳过 JVM 安全模型的核心</text>
+</svg>

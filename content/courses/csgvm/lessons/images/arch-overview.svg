@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="240" viewBox="0 0 680 240" role="img" style="color-scheme: light dark">
+  <title>产品级编译器与 JVM 端到端总览</title>
+  <desc>源码经 javac 前端生成 Class 文件，Class 文件作为二进制契约被 HotSpot 加载、验证并执行；三段各自保留独立的可验证产物。</desc>
+  <defs>
+    <marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" style="fill:light-dark(#57606a,#9198a1)"/>
+    </marker>
+  </defs>
+  <style>
+    .box { fill: light-dark(#ffffff,#161b22); stroke: light-dark(#8c959f,#484f58); stroke-width: 1; }
+    .panel { fill: light-dark(#f6f8fa,#1c2128); stroke: light-dark(#d0d7de,#3d444d); stroke-width: 1; }
+    .th { font: 600 14px 'Segoe UI','Microsoft YaHei',sans-serif; fill: light-dark(#1f2328,#e6edf3); }
+    .ts { font: 12px 'Segoe UI','Microsoft YaHei',sans-serif; fill: light-dark(#57606a,#9198a1); }
+    .arr { stroke: light-dark(#57606a,#9198a1); stroke-width: 1.5; marker-end: url(#arrowhead); }
+    g.c-blue rect { fill: light-dark(#ddf4ff,#0d2d47); stroke: light-dark(#0969da,#58a6ff); stroke-width: 1; }
+    g.c-teal rect { fill: light-dark(#dafbe1,#0f2f1e); stroke: light-dark(#1a7f37,#56d364); stroke-width: 1; }
+  </style>
+
+  <text class="ts" x="40" y="30">源码 .java</text>
+
+  <g>
+    <rect class="box" x="40" y="52" width="160" height="56" rx="8" stroke-width="1"/>
+    <text class="th" x="120" y="74" text-anchor="middle" dominant-baseline="central">javac 前端</text>
+    <text class="ts" x="120" y="92" text-anchor="middle" dominant-baseline="central">AST → 语义 → 字节码</text>
+  </g>
+
+  <line class="arr" x1="200" y1="80" x2="256" y2="80" fill="none"/>
+
+  <g class="c-blue">
+    <rect x="260" y="52" width="160" height="56" rx="8" stroke-width="1"/>
+    <text class="th" x="340" y="74" text-anchor="middle" dominant-baseline="central">Class 文件</text>
+    <text class="ts" x="340" y="92" text-anchor="middle" dominant-baseline="central">两界之间的契约</text>
+  </g>
+
+  <line class="arr" x1="420" y1="80" x2="476" y2="80" fill="none"/>
+
+  <g>
+    <rect class="box" x="480" y="52" width="160" height="56" rx="8" stroke-width="1"/>
+    <text class="th" x="560" y="74" text-anchor="middle" dominant-baseline="central">HotSpot 运行时</text>
+    <text class="ts" x="560" y="92" text-anchor="middle" dominant-baseline="central">加载 → 验证 → 执行</text>
+  </g>
+
+  <text class="ts" x="48" y="142">Lexer / Parser → JCTree</text>
+  <text class="ts" x="48" y="162">Enter / Attr / Flow</text>
+  <text class="ts" x="48" y="182">Lower / Gen</text>
+
+  <text class="ts" x="268" y="142">常量池、访问标志</text>
+  <text class="ts" x="268" y="162">字节码、异常表</text>
+  <text class="ts" x="268" y="182">StackMapTable、属性</text>
+
+  <text class="ts" x="488" y="142">类加载 + Verifier</text>
+  <text class="ts" x="488" y="162">运行时数据区</text>
+  <text class="ts" x="488" y="182">解释器 / JIT / GC</text>
+
+  <text class="ts" x="40" y="216">每段都有独立产物：语法树 / class 二进制 / 运行时状态，可分别用 --ast、javap、与 JDK 对照实跑验证</text>
+</svg>
