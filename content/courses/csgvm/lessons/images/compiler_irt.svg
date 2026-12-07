@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480" style="color-scheme: light dark">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" style="fill:light-dark(#57606a,#9198a1)"/>
+    </marker>
+  </defs>
+
+  <!-- 标题：同一条语句 -->
+  <text x="24" y="28" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="12" style="fill:light-dark(#57606a,#9198a1)">同一条语句</text>
+  <rect x="24" y="38" width="280" height="36" rx="8" style="fill:light-dark(#f6f8fa,#1c2128);stroke:light-dark(#d0d7de,#3d444d);stroke-width:1.5"/>
+  <text x="40" y="62" font-family="ui-monospace, Consolas, monospace" font-size="15" style="fill:light-dark(#1f2328,#e6edf3)">sum = a + 10;</text>
+
+  <!-- ===== AST 侧 ===== -->
+  <text x="24" y="106" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" style="fill:light-dark(#0969da,#79c0ff)">AST（贴近源码）</text>
+
+  <rect x="86" y="120" width="88" height="32" rx="7" style="fill:light-dark(#ddf4ff,#051d4d);stroke:light-dark(#0969da,#4493f8);stroke-width:1.6"/>
+  <text x="130" y="141" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="600" style="fill:light-dark(#0969da,#79c0ff)">Assign</text>
+
+  <path d="M110,152 L60,178" style="stroke:light-dark(#57606a,#9198a1);stroke-width:1.4;fill:none" marker-end="url(#ar)"/>
+  <path d="M150,152 L200,178" style="stroke:light-dark(#57606a,#9198a1);stroke-width:1.4;fill:none" marker-end="url(#ar)"/>
+
+  <rect x="16" y="182" width="88" height="30" rx="6" style="fill:light-dark(#fff8c5,#3b2300);stroke:light-dark(#d4a72c,#bb8009);stroke-width:1.4"/>
+  <text x="60" y="202" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="12" style="fill:light-dark(#1f2328,#e6edf3)">Ident sum</text>
+
+  <rect x="156" y="182" width="88" height="30" rx="6" style="fill:light-dark(#dafbe1,#04260f);stroke:light-dark(#1a7f37,#3fb950);stroke-width:1.4"/>
+  <text x="200" y="202" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="12" style="fill:light-dark(#1a7f37,#3fb950)">Binary +</text>
+
+  <path d="M184,212 L150,238" style="stroke:light-dark(#57606a,#9198a1);stroke-width:1.4;fill:none" marker-end="url(#ar)"/>
+  <path d="M216,212 L250,238" style="stroke:light-dark(#57606a,#9198a1);stroke-width:1.4;fill:none" marker-end="url(#ar)"/>
+
+  <rect x="106" y="242" width="88" height="30" rx="6" style="fill:light-dark(#fff8c5,#3b2300);stroke:light-dark(#d4a72c,#bb8009);stroke-width:1.4"/>
+  <text x="150" y="262" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="12" style="fill:light-dark(#1f2328,#e6edf3)">Ident a</text>
+
+  <rect x="206" y="242" width="88" height="30" rx="6" style="fill:light-dark(#ffeff7,#3d0f2a);stroke:light-dark(#bf3989,#db61a2);stroke-width:1.4"/>
+  <text x="250" y="262" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="12" style="fill:light-dark(#1f2328,#e6edf3)">Num 10</text>
+
+  <!-- 中间箭头 -->
+  <line x1="320" y1="200" x2="372" y2="200" style="stroke:light-dark(#0969da,#4493f8);stroke-width:2" marker-end="url(#ar)"/>
+  <text x="346" y="186" text-anchor="middle" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="600" style="fill:light-dark(#0969da,#4493f8)">降级</text>
+
+  <!-- ===== IRT 侧 ===== -->
+  <text x="392" y="106" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" style="fill:light-dark(#8250df,#d2a8ff)">IRT（贴近机器）</text>
+
+  <rect x="470" y="120" width="88" height="32" rx="7" style="fill:light-dark(#fbefff,#2a0a3d);stroke:light-dark(#8250df,#a371f7);stroke-width:1.8"/>
+  <text x="514" y="141" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="600" style="fill:light-dark(#8250df,#d2a8ff)">MOVE</text>
+
+  <path d="M494,152 L444,178" style="stroke:light-dark(#57606a,#9198a1);stroke-width:1.4;fill:none" marker-end="url(#ar)"/>
+  <path d="M534,152 L584,178" style="stroke:light-dark(#57606a,#9198a1);stroke-width:1.4;fill:none" marker-end="url(#ar)"/>
+
+  <rect x="400" y="182" width="88" height="30" rx="6" style="fill:light-dark(#ddf4ff,#051d4d);stroke:light-dark(#0969da,#4493f8);stroke-width:1.4"/>
+  <text x="444" y="202" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="12" style="fill:light-dark(#0969da,#79c0ff)">TEMP sum</text>
+
+  <rect x="540" y="182" width="100" height="30" rx="6" style="fill:light-dark(#dafbe1,#04260f);stroke:light-dark(#1a7f37,#3fb950);stroke-width:1.4"/>
+  <text x="590" y="202" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="12" style="fill:light-dark(#1a7f37,#3fb950)">BINOP +</text>
+
+  <path d="M570,212 L530,238" style="stroke:light-dark(#57606a,#9198a1);stroke-width:1.4;fill:none" marker-end="url(#ar)"/>
+  <path d="M610,212 L650,238" style="stroke:light-dark(#57606a,#9198a1);stroke-width:1.4;fill:none" marker-end="url(#ar)"/>
+
+  <rect x="486" y="242" width="88" height="30" rx="6" style="fill:light-dark(#ddf4ff,#051d4d);stroke:light-dark(#0969da,#4493f8);stroke-width:1.4"/>
+  <text x="530" y="262" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="12" style="fill:light-dark(#0969da,#79c0ff)">TEMP a</text>
+
+  <rect x="606" y="242" width="88" height="30" rx="6" style="fill:light-dark(#ffeff7,#3d0f2a);stroke:light-dark(#bf3989,#db61a2);stroke-width:1.4"/>
+  <text x="650" y="262" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="12" style="fill:light-dark(#1f2328,#e6edf3)">CONST 10</text>
+
+  <!-- 底部对照卡 -->
+  <rect x="24" y="300" width="672" height="156" rx="10" style="fill:light-dark(#f6f8fa,#1c2128);stroke:light-dark(#d0d7de,#3d444d);stroke-width:1.5"/>
+
+  <text x="44" y="330" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" style="fill:light-dark(#1f2328,#e6edf3)">降级时发生了什么</text>
+
+  <g font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="13">
+    <text x="44" y="362" style="fill:light-dark(#57606a,#9198a1)">Assign</text>
+    <text x="120" y="362" style="fill:light-dark(#0969da,#4493f8)">→</text>
+    <text x="148" y="362" style="fill:light-dark(#8250df,#d2a8ff)">MOVE</text>
+    <text x="220" y="362" style="fill:light-dark(#8c959f,#6e7681)">显式「写入」</text>
+
+    <text x="44" y="392" style="fill:light-dark(#57606a,#9198a1)">Ident / Num</text>
+    <text x="140" y="392" style="fill:light-dark(#0969da,#4493f8)">→</text>
+    <text x="168" y="392" style="fill:light-dark(#8250df,#d2a8ff)">TEMP / CONST</text>
+    <text x="300" y="392" style="fill:light-dark(#8c959f,#6e7681)">临时量与立即数</text>
+
+    <text x="44" y="422" style="fill:light-dark(#57606a,#9198a1)">Binary +</text>
+    <text x="120" y="422" style="fill:light-dark(#0969da,#4493f8)">→</text>
+    <text x="148" y="422" style="fill:light-dark(#8250df,#d2a8ff)">BINOP +</text>
+    <text x="240" y="422" style="fill:light-dark(#8c959f,#6e7681)">算子名已贴近指令</text>
+  </g>
+
+  <g font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="12.5" style="fill:light-dark(#57606a,#9198a1)">
+    <text x="430" y="362">树形仍在，语义更「机器」</text>
+    <text x="430" y="392">后续：IRT → 指令选择 / 寄存器</text>
+    <text x="430" y="422" style="fill:light-dark(#0969da,#4493f8)">代码生成读 IRT，不再读 AST</text>
+  </g>
+</svg>

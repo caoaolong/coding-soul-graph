@@ -256,15 +256,32 @@ export function GraphEditorPanel({
                     </button>
                   </div>
                   {isLinkPicked ? (
-                    <SearchableSelect
-                      value={link.lesson ?? ''}
-                      options={makeLessonOptions(link.lesson)}
-                      placeholder={t.lessonNoneOption}
-                      ariaLabel={t.lessonSlugField}
-                      onChange={(value) => onUpdateLink(index, { lesson: value || undefined })}
-                    />
-                  ) : link.lesson ? (
-                    <span className="editor-link-lesson">{link.lesson}</span>
+                    <>
+                      <label className="edit-field">
+                        <span>{t.linkLabelField}</span>
+                        <input
+                          className="edit-input"
+                          value={link.label ?? ''}
+                          placeholder={t.linkLabelPlaceholder}
+                          aria-label={t.linkLabelField}
+                          onChange={(event) => {
+                            const next = event.target.value
+                            onUpdateLink(index, { label: next.length > 0 ? next : undefined })
+                          }}
+                        />
+                      </label>
+                      <SearchableSelect
+                        value={link.lesson ?? ''}
+                        options={makeLessonOptions(link.lesson)}
+                        placeholder={t.lessonNoneOption}
+                        ariaLabel={t.lessonSlugField}
+                        onChange={(value) => onUpdateLink(index, { lesson: value || undefined })}
+                      />
+                    </>
+                  ) : link.label || link.lesson ? (
+                    <span className="editor-link-lesson">
+                      {[link.label, link.lesson].filter(Boolean).join(' · ')}
+                    </span>
                   ) : null}
                 </li>
               )

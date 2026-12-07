@@ -134,6 +134,8 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, selectedLink, onSe
   const appRef = useRef<Application | null>(null)
   const worldRef = useRef<Container | null>(null)
   const edgeGraphicsRef = useRef<Graphics | null>(null)
+  /** 连线文字标注层：叠在线段之上、节点之下，随 drawEdges 重定位 */
+  const edgeLabelLayerRef = useRef<Container | null>(null)
   const nodeLayerRef = useRef<Container | null>(null)
   const overlayRef = useRef<Graphics | null>(null)
   const nodeViewsRef = useRef(new Map<string, Container>())
@@ -158,6 +160,12 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, selectedLink, onSe
     const { x, y, zoom } = viewRef.current
     world.position.set(x, y)
     world.scale.set(zoom)
+    // 连线标注抵消 world 缩放：Text 纹理按屏幕像素生成，若随 zoom 被放大就会发糊
+    const labelLayer = edgeLabelLayerRef.current
+    if (labelLayer) {
+      const inv = 1 / (zoom || 1)
+      for (const child of labelLayer.children) child.scale.set(inv)
+    }
   }, [])
 
   const startTween = useCallback(
@@ -210,11 +218,18 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, selectedLink, onSe
   const fitViewRef = useRef(fitView)
   fitViewRef.current = fitView
 
-  /** 按当前模型位置重画全部连线（拖动节点时逐帧调用，线条数少开销可忽略） */
+  /** 按当前模型位置重画全部连线与标注（拖动节点时逐帧调用，线条数少开销可忽略） */
   const drawEdges = useCallback(() => {
     const g = edgeGraphicsRef.current
-    if (!g) return
-    const { graph: currentGraph, selectedId: currentSelected, selectedLink: currentLink, palette: currentPalette } = propsRef.current
+    const labelLayer = edgeLabelLayerRef.current
+    if (!g || !labelLayer) return
+    const {
+      graph: currentGraph,
+      selectedId: currentSelected,
+      selectedLink: currentLink,
+      palette: currentPalette,
+      resolvedTheme: theme,
+    } = propsRef.current
     const models = modelsRef.current
     const neighborIds = new Set<string>()
     if (currentSelected) {
@@ -225,6 +240,10 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, selectedLink, onSe
       }
     }
     g.clear()
+    for (const child of labelLayer.removeChildren()) child.destroy({ children: true })
+
+    const labelInk = theme === 'dark' ? '#e8f0ee' : '#14212b'
+
     for (const link of currentGraph.links) {
       const source = models.get(link.source)
       const target = models.get(link.target)
@@ -252,6 +271,38 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, selectedLink, onSe
       g.moveTo(source.x, source.y)
       g.lineTo(target.x, target.y)
       g.stroke({ color, width, alpha })
+
+      const caption = link.label?.trim()
+      if (!caption) continue
+      // 标注锚在线段中点；整体 1/zoom 反向缩放保持屏幕清晰，法线偏移放在本地坐标里（约 10px）
+      const zoom = viewRef.current.zoom || 1
+      const midX = (source.x + target.x) / 2
+      const midY = (source.y + target.y) / 2
+      const dx = target.x - source.x
+      const dy = target.y - source.y
+      const len = Math.hypot(dx, dy) || 1
+      const nx = -dy / len
+      const ny = dx / len
+
+      const root = new Container()
+      root.position.set(midX, midY)
+      root.scale.set(1 / zoom)
+      root.alpha = active || isPickedLink || !currentSelected ? 1 : 0.35
+
+      const text = new Text({
+        text: caption,
+        resolution: Math.max(1, window.devicePixelRatio || 1),
+        style: new TextStyle({
+          fontFamily: 'Outfit, "Segoe UI", sans-serif',
+          fontSize: 12,
+          fontWeight: '600',
+          fill: cssColor(isPickedLink ? currentPalette.linkActive : labelInk).color,
+        }),
+      })
+      text.anchor.set(0.5)
+      text.position.set(nx * 10, ny * 10)
+      root.addChild(text)
+      labelLayer.addChild(root)
     }
   }, [])
 
@@ -726,13 +777,16 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, selectedLink, onSe
       container.appendChild(app.canvas)
       const world = new Container()
       const edgeGraphics = new Graphics()
+      const edgeLabelLayer = new Container()
       const nodeLayer = new Container()
       const overlay = new Graphics()
-      world.addChild(edgeGraphics, nodeLayer)
+      // 线段 → 标注 → 节点：标注压在线上、被节点盖住
+      world.addChild(edgeGraphics, edgeLabelLayer, nodeLayer)
       app.stage.addChild(world, overlay)
       appRef.current = app
       worldRef.current = world
       edgeGraphicsRef.current = edgeGraphics
+      edgeLabelLayerRef.current = edgeLabelLayer
       nodeLayerRef.current = nodeLayer
       overlayRef.current = overlay
       applyView()
@@ -773,6 +827,7 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, selectedLink, onSe
         appRef.current = null
         worldRef.current = null
         edgeGraphicsRef.current = null
+        edgeLabelLayerRef.current = null
         nodeLayerRef.current = null
         overlayRef.current = null
       }

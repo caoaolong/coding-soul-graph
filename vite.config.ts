@@ -92,10 +92,11 @@ function validateGraph(data: unknown): { nodes: Array<{ id: string; label: strin
     if (link.lesson !== undefined && (typeof link.lesson !== 'string' || !SLUG_PATTERN.test(link.lesson))) {
       throw new Error('连线的课件名不合法')
     }
+    const linkLabel = typeof link.label === 'string' ? link.label.trim() : ''
     return {
       source: link.source,
       target: link.target,
-      ...(typeof link.label === 'string' ? { label: link.label } : {}),
+      ...(linkLabel ? { label: linkLabel } : {}),
       ...(typeof link.lesson === 'string' ? { lesson: link.lesson } : {}),
     }
   })

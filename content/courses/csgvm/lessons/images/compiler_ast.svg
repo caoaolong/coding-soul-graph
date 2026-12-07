@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="460" viewBox="0 0 720 460" style="color-scheme: light dark">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" style="fill:light-dark(#57606a,#9198a1)"/>
+    </marker>
+  </defs>
+
+  <!-- 源码 -->
+  <text x="24" y="28" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="12" style="fill:light-dark(#57606a,#9198a1)">源码</text>
+  <rect x="24" y="38" width="280" height="40" rx="8" style="fill:light-dark(#f6f8fa,#1c2128);stroke:light-dark(#d0d7de,#3d444d);stroke-width:1.5"/>
+  <text x="40" y="64" font-family="ui-monospace, Consolas, monospace" font-size="16" style="fill:light-dark(#1f2328,#e6edf3)">sum = a + 10;</text>
+
+  <!-- 箭头 → Token -->
+  <line x1="164" y1="86" x2="164" y2="112" style="stroke:light-dark(#57606a,#9198a1);stroke-width:1.5" marker-end="url(#ar)"/>
+
+  <!-- Token 序列 -->
+  <text x="24" y="136" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="12" style="fill:light-dark(#57606a,#9198a1)">Token 序列（词法分析已切好）</text>
+  <g font-family="ui-monospace, Consolas, monospace" font-size="13" text-anchor="middle" style="fill:light-dark(#1f2328,#e6edf3)">
+    <rect x="24" y="148" width="52" height="36" rx="5" style="fill:light-dark(#ffffff,#161b22);stroke:light-dark(#8c959f,#484f58);stroke-width:1.4"/>
+    <text x="50" y="171">sum</text>
+    <rect x="84" y="148" width="40" height="36" rx="5" style="fill:light-dark(#ffffff,#161b22);stroke:light-dark(#8c959f,#484f58);stroke-width:1.4"/>
+    <text x="104" y="171">=</text>
+    <rect x="132" y="148" width="40" height="36" rx="5" style="fill:light-dark(#ffffff,#161b22);stroke:light-dark(#8c959f,#484f58);stroke-width:1.4"/>
+    <text x="152" y="171">a</text>
+    <rect x="180" y="148" width="40" height="36" rx="5" style="fill:light-dark(#ffffff,#161b22);stroke:light-dark(#8c959f,#484f58);stroke-width:1.4"/>
+    <text x="200" y="171">+</text>
+    <rect x="228" y="148" width="40" height="36" rx="5" style="fill:light-dark(#ffffff,#161b22);stroke:light-dark(#8c959f,#484f58);stroke-width:1.4"/>
+    <text x="248" y="171">10</text>
+    <rect x="276" y="148" width="40" height="36" rx="5" style="fill:light-dark(#ffffff,#161b22);stroke:light-dark(#8c959f,#484f58);stroke-width:1.4"/>
+    <text x="296" y="171">;</text>
+  </g>
+
+  <!-- 箭头 → AST -->
+  <line x1="164" y1="196" x2="164" y2="224" style="stroke:light-dark(#57606a,#9198a1);stroke-width:1.5" marker-end="url(#ar)"/>
+  <text x="176" y="218" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="12" style="fill:light-dark(#0969da,#4493f8)">语法分析 · 嵌成树</text>
+
+  <!-- AST 树 -->
+  <text x="24" y="250" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="12" style="fill:light-dark(#57606a,#9198a1)">AST</text>
+
+  <!-- Assign 根 -->
+  <rect x="118" y="262" width="92" height="36" rx="8" style="fill:light-dark(#ddf4ff,#051d4d);stroke:light-dark(#0969da,#4493f8);stroke-width:1.8"/>
+  <text x="164" y="285" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="600" style="fill:light-dark(#0969da,#79c0ff)">Assign</text>
+
+  <!-- 连线到左右孩子 -->
+  <path d="M140,298 L70,330" style="stroke:light-dark(#57606a,#9198a1);stroke-width:1.5;fill:none" marker-end="url(#ar)"/>
+  <path d="M188,298 L258,330" style="stroke:light-dark(#57606a,#9198a1);stroke-width:1.5;fill:none" marker-end="url(#ar)"/>
+
+  <!-- 左：Ident sum -->
+  <rect x="24" y="334" width="92" height="36" rx="8" style="fill:light-dark(#fff8c5,#3b2300);stroke:light-dark(#d4a72c,#bb8009);stroke-width:1.6"/>
+  <text x="70" y="357" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="13" style="fill:light-dark(#1f2328,#e6edf3)">Ident sum</text>
+
+  <!-- 右：Binary + -->
+  <rect x="212" y="334" width="92" height="36" rx="8" style="fill:light-dark(#dafbe1,#04260f);stroke:light-dark(#1a7f37,#3fb950);stroke-width:1.6"/>
+  <text x="258" y="357" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="13" style="fill:light-dark(#1a7f37,#3fb950)">Binary +</text>
+
+  <!-- Binary 的两个孩子 -->
+  <path d="M240,370 L200,400" style="stroke:light-dark(#57606a,#9198a1);stroke-width:1.5;fill:none" marker-end="url(#ar)"/>
+  <path d="M276,370 L316,400" style="stroke:light-dark(#57606a,#9198a1);stroke-width:1.5;fill:none" marker-end="url(#ar)"/>
+
+  <rect x="154" y="404" width="92" height="36" rx="8" style="fill:light-dark(#fff8c5,#3b2300);stroke:light-dark(#d4a72c,#bb8009);stroke-width:1.6"/>
+  <text x="200" y="427" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="13" style="fill:light-dark(#1f2328,#e6edf3)">Ident a</text>
+
+  <rect x="270" y="404" width="92" height="36" rx="8" style="fill:light-dark(#ffeff7,#3d0f2a);stroke:light-dark(#bf3989,#db61a2);stroke-width:1.6"/>
+  <text x="316" y="427" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="13" style="fill:light-dark(#1f2328,#e6edf3)">Num 10</text>
+
+  <!-- 右侧：丢掉什么 / 保留什么 -->
+  <rect x="400" y="38" width="296" height="200" rx="10" style="fill:light-dark(#f6f8fa,#1c2128);stroke:light-dark(#d0d7de,#3d444d);stroke-width:1.5"/>
+  <text x="420" y="66" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" style="fill:light-dark(#1f2328,#e6edf3)">树里留下什么</text>
+
+  <g font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="12.5">
+    <text x="420" y="98" style="fill:light-dark(#1a7f37,#3fb950)">✓ 运算结构（Assign / Binary）</text>
+    <text x="420" y="124" style="fill:light-dark(#1a7f37,#3fb950)">✓ 操作数（Ident / Num）</text>
+    <text x="420" y="150" style="fill:light-dark(#1a7f37,#3fb950)">✓ 父子关系 = 求值顺序</text>
+
+    <text x="420" y="186" style="fill:light-dark(#cf222e,#f85149)">✗ 空格、分号</text>
+    <text x="420" y="212" style="fill:light-dark(#cf222e,#f85149)">✗ 括号与优先级噪声</text>
+  </g>
+
+  <!-- 右侧下：读法 -->
+  <rect x="400" y="262" width="296" height="178" rx="10" style="fill:light-dark(#f6f8fa,#1c2128);stroke:light-dark(#d0d7de,#3d444d);stroke-width:1.5"/>
+  <text x="420" y="290" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" style="fill:light-dark(#1f2328,#e6edf3)">怎么读这棵树</text>
+  <g font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="12.5" style="fill:light-dark(#57606a,#9198a1)">
+    <text x="420" y="322">父节点 = 做什么</text>
+    <text x="420" y="348">子节点 = 用谁做</text>
+    <text x="420" y="374">先算右边 Binary，再 Assign</text>
+    <text x="420" y="410" style="fill:light-dark(#0969da,#4493f8)">之后语义检查 / IR 只走树，</text>
+    <text x="420" y="430" style="fill:light-dark(#0969da,#4493f8)">不再回头看 Token 数组</text>
+  </g>
+</svg>

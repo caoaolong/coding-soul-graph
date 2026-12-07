@@ -6,8 +6,8 @@
       "short": "JVM",
       "variant": "error",
       "lesson": "jvm",
-      "x": -161,
-      "y": -122
+      "x": -190,
+      "y": -827
     },
     {
       "id": "node",
@@ -15,8 +15,8 @@
       "short": "Compiler",
       "variant": "default",
       "lesson": "node",
-      "x": 23,
-      "y": -17
+      "x": -64,
+      "y": -655
     },
     {
       "id": "node-2",
@@ -24,57 +24,57 @@
       "short": "VM",
       "variant": "default",
       "lesson": "node-2",
-      "x": -301,
-      "y": -204
+      "x": -280,
+      "y": -955
     },
     {
       "id": "node-3",
       "label": "词法分析",
       "variant": "default",
       "lesson": "node-3",
-      "x": 160,
-      "y": -119
+      "x": 74,
+      "y": -810
     },
     {
       "id": "node-4",
       "label": "语法分析",
       "variant": "default",
       "lesson": "node-4",
-      "x": 179,
-      "y": 27
+      "x": 10,
+      "y": -501
     },
     {
       "id": "node-5",
       "label": "语义分析",
       "variant": "default",
       "lesson": "node-5",
-      "x": -102,
-      "y": 75
+      "x": -203,
+      "y": -665
     },
     {
       "id": "node-6",
       "label": "代码生成",
       "variant": "default",
       "lesson": "node-6",
-      "x": 69,
-      "y": 190
+      "x": -56,
+      "y": -409
     },
     {
       "id": "node-7",
       "label": "代码优化",
       "variant": "default",
       "lesson": "node-7",
-      "x": 26,
-      "y": -179
+      "x": -53,
+      "y": -781
     },
     {
       "id": "node-8",
       "label": "中间表示树",
-      "short": "IR Tree",
+      "short": "IRT",
       "variant": "default",
-      "lesson": "node-8",
-      "x": 106,
-      "y": 348
+      "lesson": "compiler_irt",
+      "x": -9,
+      "y": -171
     },
     {
       "id": "node-9",
@@ -82,8 +82,116 @@
       "short": "Token",
       "variant": "default",
       "lesson": "compiler_token",
-      "x": 370,
-      "y": -119
+      "x": 165,
+      "y": -935
+    },
+    {
+      "id": "node-10",
+      "label": "抽象语法树",
+      "short": "AST",
+      "variant": "default",
+      "lesson": "compiler_ast",
+      "x": 28,
+      "y": -327
+    },
+    {
+      "id": "ir-program",
+      "label": "IR 程序",
+      "short": "IrProgram",
+      "variant": "default",
+      "lesson": "ir-program",
+      "x": 12,
+      "y": 103
+    },
+    {
+      "id": "ir-method",
+      "label": "方法",
+      "short": "IrMethod",
+      "variant": "default",
+      "lesson": "ir-method",
+      "x": 32,
+      "y": 379
+    },
+    {
+      "id": "ir-param",
+      "label": "参数",
+      "short": "IrParam",
+      "variant": "default",
+      "lesson": "ir-param",
+      "x": -54,
+      "y": 505
+    },
+    {
+      "id": "ir-locals",
+      "label": "局部变量表",
+      "short": "IrLocals",
+      "variant": "default",
+      "lesson": "ir-locals",
+      "x": 36,
+      "y": 502
+    },
+    {
+      "id": "ir-stmt",
+      "label": "语句",
+      "short": "IrStmt",
+      "variant": "default",
+      "lesson": "ir-stmt",
+      "x": 102,
+      "y": 611
+    },
+    {
+      "id": "ir-block",
+      "label": "语句块",
+      "short": "IrBlock",
+      "variant": "default",
+      "lesson": "ir-block",
+      "x": 352,
+      "y": 752
+    },
+    {
+      "id": "ir-expr",
+      "label": "表达式",
+      "short": "IrExpr",
+      "variant": "default",
+      "lesson": "ir-expr",
+      "x": 68,
+      "y": 793
+    },
+    {
+      "id": "ir-type",
+      "label": "类型",
+      "short": "IrType",
+      "variant": "default",
+      "lesson": "ir-type",
+      "x": 8,
+      "y": 642
+    },
+    {
+      "id": "ir-binop",
+      "label": "算术运算",
+      "short": "IrBinOp",
+      "variant": "secondary",
+      "lesson": "ir-binop",
+      "x": -51,
+      "y": 930
+    },
+    {
+      "id": "ir-cmpop",
+      "label": "比较运算",
+      "short": "IrCmpOp",
+      "variant": "secondary",
+      "lesson": "ir-cmpop",
+      "x": 57,
+      "y": 981
+    },
+    {
+      "id": "ir-logicop",
+      "label": "逻辑运算",
+      "short": "IrLogicOp",
+      "variant": "secondary",
+      "lesson": "ir-logicop",
+      "x": 166,
+      "y": 932
     }
   ],
   "links": [
@@ -122,6 +230,75 @@
     {
       "source": "node-3",
       "target": "node-9"
+    },
+    {
+      "source": "node-4",
+      "target": "node-10"
+    },
+    {
+      "source": "node-10",
+      "target": "node-8",
+      "label": "中间代码生成"
+    },
+    {
+      "source": "node-8",
+      "target": "ir-program"
+    },
+    {
+      "source": "ir-program",
+      "target": "ir-method"
+    },
+    {
+      "source": "ir-method",
+      "target": "ir-param"
+    },
+    {
+      "source": "ir-method",
+      "target": "ir-locals"
+    },
+    {
+      "source": "ir-method",
+      "target": "ir-stmt"
+    },
+    {
+      "source": "ir-stmt",
+      "target": "ir-block",
+      "label": "then / else"
+    },
+    {
+      "source": "ir-stmt",
+      "target": "ir-expr"
+    },
+    {
+      "source": "ir-expr",
+      "target": "ir-type"
+    },
+    {
+      "source": "ir-param",
+      "target": "ir-type"
+    },
+    {
+      "source": "ir-locals",
+      "target": "ir-type"
+    },
+    {
+      "source": "ir-stmt",
+      "target": "ir-type"
+    },
+    {
+      "source": "ir-expr",
+      "target": "ir-binop",
+      "label": "EX_BIN"
+    },
+    {
+      "source": "ir-expr",
+      "target": "ir-cmpop",
+      "label": "EX_CMP"
+    },
+    {
+      "source": "ir-expr",
+      "target": "ir-logicop",
+      "label": "EX_LOGIC"
     }
   ]
 }
