@@ -35,6 +35,15 @@
       "y": 172
     },
     {
+      "id": "pci_bind",
+      "label": "PCI设备驱动",
+      "short": "PCI Drivers",
+      "variant": "default",
+      "lesson": "kernel_pci_drivers",
+      "x": 356,
+      "y": 168
+    },
+    {
       "id": "gpu",
       "label": "GPU驱动",
       "short": "GPU",
@@ -622,6 +631,10 @@
     {
       "source": "node-2",
       "target": "framebuffer"
+    },
+    {
+      "source": "node-2",
+      "target": "pci_bind"
     },
     {
       "source": "node",
