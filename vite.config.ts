@@ -106,7 +106,7 @@ function validateGraph(data: unknown): { nodes: Array<{ id: string; label: strin
 
 /**
  * 本地编辑接口：仅在 `vite dev` 时由 configureServer 挂载，生产构建/预览不存在这些接口。
- * 只允许回环地址访问，且只能写 content/courses/<courseId>/ 下的 graph.json 与 lessons/*.md。
+ * 只允许回环地址访问，且只能写 content/courses/<courseId>/ 下的 graph.json 与 lessons/*.(md|html)。
  */
 function courseEditorPlugin(): Plugin {
   return {
@@ -134,11 +134,15 @@ function courseEditorPlugin(): Plugin {
 
           if (kind === 'lesson' && segments.length === 3) {
             if (!lessonSlug || !SLUG_PATTERN.test(lessonSlug)) return sendJson(res, 400, { error: '课件名不合法' })
-            const body = (await readJsonBody(req)) as { markdown?: unknown }
+            const body = (await readJsonBody(req)) as { markdown?: unknown; format?: unknown }
             if (typeof body.markdown !== 'string') return sendJson(res, 400, { error: '课件内容必须是文本' })
+            if (body.format !== undefined && body.format !== 'markdown' && body.format !== 'html') {
+              return sendJson(res, 400, { error: '课件格式不正确' })
+            }
             const lessonsDir = path.join(courseDir, 'lessons')
             await mkdir(lessonsDir, { recursive: true })
-            await writeFile(path.join(lessonsDir, `${lessonSlug}.md`), body.markdown, 'utf-8')
+            const ext = body.format === 'html' ? 'html' : 'md'
+            await writeFile(path.join(lessonsDir, `${lessonSlug}.${ext}`), body.markdown, 'utf-8')
             return sendJson(res, 200, { ok: true })
           }
 

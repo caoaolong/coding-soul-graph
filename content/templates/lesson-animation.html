@@ -1,0 +1,127 @@
+<!doctype html>
+<!--
+  模板：动画型 HTML 课件（leafer-ui 画布）
+  用法：复制本文件到 content/courses/<课程id>/lessons/<课件名>.html，
+        在图谱编辑器里把节点的关联课件选为 <课件名> 即可。
+  约定：
+    1. 画布是 <div id="stage">，宽随面板自适应、高 420，可在 CONFIG 里改；
+    2. 自己的图形和动画只往「★ 创作区 ★」里加，别的不用动；
+    3. leafer 按属性变化自动重绘，requestAnimationFrame 里改属性就是动画。
+  高度：底部回传脚本会自动把内容高度告诉外层课件面板，无需手动调。
+  注意：leafer-ui 从 CDN 加载，离线环境下画布出不来（面板正文不受影响）。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>动画课件模板</title>
+<style>
+  body {
+    margin: 0;
+    padding: 20px 22px 28px;
+    font-family: 'Outfit', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    color: #14212b;
+    line-height: 1.7;
+  }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .lede { margin: 0 0 16px; color: rgba(20, 33, 43, 0.78); }
+  #stage {
+    width: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(20, 33, 43, 0.12);
+  }
+  #stage canvas { display: block; }
+  .caption { margin: 10px 2px 0; color: rgba(20, 33, 43, 0.55); font-size: 0.9rem; }
+  .load-failed { color: #b91c1c; padding: 40px 0; text-align: center; }
+</style>
+</head>
+<body>
+
+<h1>课件标题：用动画讲清一个机制</h1>
+<p class="lede">一句话说明这个动画演示什么，删掉这行换成你自己的导语。</p>
+
+<div id="stage"></div>
+<p class="caption">图注：旋转的方块表示 CPU，上下弹跳的小球表示 DMA 搬运的数据（示例动画，照着改）。</p>
+
+<script type="module">
+  // 需要联网加载 leafer-ui，一次即可
+  const CONFIG = {
+    height: 420, // 画布高度，宽度自动跟随课件面板
+    background: '#0e151b', // 画布底色
+  };
+
+  try {
+    const { Leafer, Rect, Ellipse, Text } = await import('https://esm.sh/leafer-ui@2.3.4');
+    const stage = document.getElementById('stage');
+    const leafer = new Leafer({
+      view: stage,
+      width: stage.clientWidth,
+      height: CONFIG.height,
+      fill: CONFIG.background,
+    });
+
+    // ★★★★★★★★★★ 创作区：从这里开始写你自己的图形和动画 ★★★★★★★★★★
+    // 速查：new Rect({ x, y, width, height, fill, rotation })
+    //       new Ellipse({ x, y, width, height, fill })
+    //       new Text({ x, y, text, fill, fontSize })
+    //       leafer.add(图形) 上画布；在循环里改 x / y / rotation 就是动画。
+
+    // 示例1：CPU（旋转的方块）
+    const cpu = new Rect({
+      x: 90, y: 160, width: 100, height: 100,
+      fill: '#2dd4bf', cornerRadius: 18,
+    });
+    const cpuTag = new Text({ x: 112, y: 268, text: 'CPU', fill: '#e8f0ee', fontSize: 20 });
+    leafer.add(cpu);
+    leafer.add(cpuTag);
+
+    // 示例2：DMA 搬运的数据（上下弹跳的小球）
+    const ball = new Ellipse({ x: 330, y: 60, width: 44, height: 44, fill: '#f59e0b' });
+    const ballTag = new Text({ x: 322, y: 330, text: 'DMA 数据', fill: '#e8f0ee', fontSize: 20 });
+    leafer.add(ball);
+    leafer.add(ballTag);
+
+    // 示例3：一条静态的内存条（不动的参照物）
+    const mem = new Rect({
+      x: 520, y: 120, width: 130, height: 180,
+      fill: 'rgba(45, 212, 191, 0.15)',
+      stroke: '#2dd4bf', strokeWidth: 2, cornerRadius: 10,
+    });
+    const memTag = new Text({ x: 548, y: 310, text: '内存', fill: '#e8f0ee', fontSize: 20 });
+    leafer.add(mem);
+    leafer.add(memTag);
+
+    // 动画主循环：每帧改一点属性，leafer 自动重绘
+    let t = 0;
+    function tick() {
+      t += 1;
+      cpu.rotation += 0.6; // 方块持续旋转
+      ball.y = 160 + Math.sin(t / 28) * 110; // 小球上下弹跳
+      requestAnimationFrame(tick);
+    }
+    tick();
+    // ★★★★★★★★★★ 创作区结束 ★★★★★★★★★★
+  } catch {
+    document.getElementById('stage').innerHTML =
+      '<p class="load-failed">leafer-ui 加载失败，请检查网络后刷新重试。</p>';
+  }
+</script>
+
+<script>
+  // 高度回传：让外层课件面板按实际内容高度展示
+  (function () {
+    function post() {
+      parent.postMessage(
+        { source: 'soul-graph-lesson', height: document.documentElement.scrollHeight },
+        '*',
+      );
+    }
+    window.addEventListener('load', post);
+    if (document.readyState === 'complete') post();
+    new ResizeObserver(post).observe(document.documentElement);
+  })();
+</script>
+
+</body>
+</html>

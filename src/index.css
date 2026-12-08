@@ -1291,6 +1291,14 @@ html {
   color: var(--muted);
 }
 
+/* HTML 课件：沙箱 iframe 承载，高度由课件内的回传脚本自适应 */
+.lesson-html-frame {
+  width: 100%;
+  border: 0;
+  display: block;
+  min-height: 240px;
+}
+
 @keyframes rise-in {
   from {
     opacity: 0;

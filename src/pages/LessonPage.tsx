@@ -1,5 +1,5 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { Markdown } from '../components/Markdown'
+import { LessonBody } from '../components/LessonBody'
 import { SiteHeader } from '../components/SiteHeader'
 import { getCourse } from '../lib/loadCourses'
 import { usePreferences } from '../lib/PreferencesContext'
@@ -18,7 +18,7 @@ export function LessonPage() {
     return <Navigate to={`/courses/${course.id}`} replace />
   }
 
-  const markdown = node.lesson ? (course.lessons[node.lesson] ?? null) : null
+  const lesson = node.lesson ? (course.lessons[node.lesson] ?? null) : null
 
   return (
     <div className="page lesson-page">
@@ -35,8 +35,8 @@ export function LessonPage() {
             {course.title} · {node.label}
           </p>
           <div className="lesson-panel-content lesson-article-body">
-            {markdown ? (
-              <Markdown images={course.lessonImages}>{markdown}</Markdown>
+            {lesson ? (
+              <LessonBody lesson={lesson} images={course.lessonImages} />
             ) : (
               <p className="lesson-empty">{t.lessonEmpty}</p>
             )}

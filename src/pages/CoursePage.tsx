@@ -7,7 +7,7 @@ import { SiteHeader } from '../components/SiteHeader'
 import { autoLayoutGraph, findNodePlacement, withFallbackPositions } from '../lib/graphLayout'
 import { getCourse } from '../lib/loadCourses'
 import { usePreferences } from '../lib/PreferencesContext'
-import type { CourseGraph, GraphLink, GraphNode } from '../types/course'
+import type { CourseGraph, GraphLink, GraphNode, Lesson, LessonFormat } from '../types/course'
 
 // 编辑能力总开关：只有本地 `vite dev` 时为真；生产构建中下面的懒加载与写文件调用会被整体剔除，发布后不存在编辑入口
 const EDITOR_ENABLED: boolean = import.meta.env.DEV
@@ -87,12 +87,12 @@ export function CoursePage() {
   )
   const labelOfNode = (id: string) => displayGraph?.nodes.find((node) => node.id === id)?.label ?? id
 
-  const markdown = useMemo(() => {
+  const lesson = useMemo((): Lesson | null => {
     if (!course || !selectedNode?.lesson) return null
     return course.lessons[selectedNode.lesson] ?? null
   }, [course, selectedNode])
 
-  // 课件下拉选项：磁盘已有的 lessons/*.md（course.lessons 的 key）与图谱中各节点已关联的值取并集，
+  // 课件下拉选项：磁盘已有的 lessons/*.(md|html)（course.lessons 的 key）与图谱中各节点已关联的值取并集，
   // 保证新建节点默认的 lesson=id（文件尚未落盘）在选项中可见、可选中
   const lessonSlugs = useMemo(() => {
     const set = new Set<string>()
@@ -106,6 +106,15 @@ export function CoursePage() {
     }
     return [...set].sort((a, b) => a.localeCompare(b, 'zh-CN'))
   }, [course, displayGraph])
+
+  // 各课件的格式（markdown/html），供编辑器下拉选项标注 HTML 条目
+  const lessonFormats = useMemo(() => {
+    const formats: Record<string, LessonFormat> = {}
+    if (course) {
+      for (const [slug, item] of Object.entries(course.lessons)) formats[slug] = item.format
+    }
+    return formats
+  }, [course])
 
   // 图谱自动保存：草稿变脏后防抖写盘（不依赖 editMode，避免退出编辑时冲掉未落盘的改动）
   useEffect(() => {
@@ -327,6 +336,7 @@ export function CoursePage() {
                 graph={displayGraph}
               selectedNode={selectedNode}
               lessonSlugs={lessonSlugs}
+              lessonFormats={lessonFormats}
               dirtyGraph={dirtyGraph}
               saving={saving}
               status={status}
@@ -348,7 +358,7 @@ export function CoursePage() {
             <LessonPanel
               open={previewOpen && Boolean(selectedNode)}
               title={selectedNode?.label ?? t.knowledgePointFallback}
-              markdown={markdown}
+              lesson={lesson}
               images={course.lessonImages}
               dockSide="left"
               onClose={() => setPreviewOpen(false)}
@@ -362,12 +372,12 @@ export function CoursePage() {
                 ? `${labelOfNode(selectedLinkObj.source)} → ${labelOfNode(selectedLinkObj.target)}`
                 : (selectedNode?.label ?? t.knowledgePointFallback)
             }
-            markdown={
+            lesson={
               selectedLinkObj
                 ? selectedLinkObj.lesson
                   ? (course.lessons[selectedLinkObj.lesson] ?? null)
                   : null
-                : markdown
+                : lesson
             }
             openHref={!selectedLinkObj && selectedNode ? `/courses/${course.id}/lessons/${selectedNode.id}` : undefined}
             emptyHint={selectedLinkObj ? t.linkLessonEmpty : undefined}

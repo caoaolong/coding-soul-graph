@@ -1,0 +1,190 @@
+<!doctype html>
+<!--
+  模板：步骤列表型 HTML 课件
+  用法：复制本文件到 content/courses/<课程id>/lessons/<课件名>.html，
+        在图谱编辑器里把节点的关联课件选为 <课件名> 即可。
+  约定：每个步骤一个 <details class="step">；步骤正文写 Markdown，放在
+        <script type="text/markdown"> 里，运行时由 marked 渲染。
+  高度：底部回传脚本会自动把内容高度告诉外层课件面板，无需手动调。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>步骤列表课件模板</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --ink: #14212b;
+    --ink-soft: rgba(20, 33, 43, 0.78);
+    --muted: rgba(20, 33, 43, 0.55);
+    --line: rgba(20, 33, 43, 0.12);
+    --accent: #0f766e;
+    --accent-soft: rgba(15, 118, 110, 0.08);
+    --code-bg: #14212b;
+    --code-ink: #e8eef2;
+  }
+  body {
+    margin: 0;
+    padding: 20px 22px 28px;
+    font-family: 'Outfit', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    color: var(--ink);
+    line-height: 1.7;
+  }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .lede { margin: 0 0 16px; color: var(--ink-soft); }
+
+  details.step {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin: 0 0 12px;
+    overflow: hidden;
+  }
+  details.step > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    font-weight: 600;
+  }
+  details.step > summary::-webkit-details-marker { display: none; }
+  details.step > summary::after {
+    content: '+';
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+  details.step[open] > summary::after { content: '−'; }
+  details.step > summary:hover { background: var(--accent-soft); }
+  .step-index {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #f0fdfa;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-body { padding: 4px 18px 18px; border-top: 1px solid var(--line); }
+
+  /* Markdown 渲染区的基础排版 */
+  .step-md h2 { font-size: 1.15rem; margin: 1em 0 0.4em; }
+  .step-md h3 { font-size: 1.02rem; margin: 1em 0 0.4em; }
+  .step-md p, .step-md li { color: var(--ink-soft); }
+  .step-md code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    background: var(--accent-soft);
+    padding: 0.1em 0.35em;
+    border-radius: 0.35em;
+  }
+  .step-md pre {
+    overflow: auto;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--code-bg);
+    color: var(--code-ink);
+  }
+  .step-md pre code { background: transparent; padding: 0; color: inherit; }
+  .step-md table { width: 100%; border-collapse: collapse; }
+  .step-md th, .step-md td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; }
+  .step-md img { max-width: 100%; height: auto; }
+  .step-md a { color: var(--accent); }
+  .render-failed { color: #b91c1c; }
+</style>
+</head>
+<body>
+
+<h1>课件标题：把这一步做完就算学会</h1>
+<p class="lede">一句话说明这个课件要解决什么问题，删掉这行换成你自己的导语。</p>
+
+<details class="step" open>
+  <summary><span class="step-index">1</span>第一步：准备环境</summary>
+  <script type="text/markdown">
+  ## 要做什么
+
+  - 用列表写清本步的输入、操作、验收标准
+  - 行内代码如 `AllocatePages` 直接反引号包裹
+
+  ```c
+  // 代码块照常写，语言标注 c / cpp 会高亮（纯文本展示，不高亮也不影响）
+  Status = gBS->AllocatePages(AllocateAnyPages, EfiBootServicesData, 1, &Addr);
+  ```
+
+  验收：看到 `Addr != 0` 即算通过。
+  </script>
+  <div class="step-md"></div>
+</details>
+
+<details class="step">
+  <summary><span class="step-index">2</span>第二步：关键机制</summary>
+  <script type="text/markdown">
+  ## 核心就三行
+
+  1. 先讲「它是什么」
+  2. 再讲「怎么组织」
+  3. 最后讲「怎么用」
+
+  | 字段 | 含义 |
+  | ---- | ---- |
+  | Type | 分配类型 |
+  | Addr | 返回的物理地址 |
+  </script>
+  <div class="step-md"></div>
+</details>
+
+<details class="step">
+  <summary><span class="step-index">3</span>第三步：收尾与检查</summary>
+  <script type="text/markdown">
+  ## 检查清单
+
+  - [ ] 每一步都能独立验证
+  - [ ] 失败时知道回哪一步重做
+
+  照着上面的两步复制粘贴即可加更多步骤，`open` 属性决定默认展开哪一步。
+  </script>
+  <div class="step-md"></div>
+</details>
+
+<script type="module">
+  // 把每个步骤里的 Markdown 渲染出来（需要联网加载 marked，一次即可）
+  try {
+    const { marked } = await import('https://esm.sh/marked@18.4.0');
+    document.querySelectorAll('details.step').forEach((step) => {
+      const src = step.querySelector('script[type="text/markdown"]');
+      const out = step.querySelector('.step-md');
+      if (src && out) out.innerHTML = marked.parse(src.textContent);
+    });
+  } catch {
+    document.querySelectorAll('.step-md').forEach((out) => {
+      out.innerHTML = '<p class="render-failed">Markdown 渲染库加载失败，请检查网络后刷新重试。</p>';
+    });
+  }
+</script>
+
+<script>
+  // 高度回传：让外层课件面板按实际内容高度展示（折叠/展开、渲染完成后都会重报）
+  (function () {
+    function post() {
+      parent.postMessage(
+        { source: 'soul-graph-lesson', height: document.documentElement.scrollHeight },
+        '*',
+      );
+    }
+    window.addEventListener('load', post);
+    if (document.readyState === 'complete') post();
+    new ResizeObserver(post).observe(document.documentElement);
+    document.querySelectorAll('details').forEach(function (d) {
+      d.addEventListener('toggle', post);
+    });
+  })();
+</script>
+
+</body>
+</html>

@@ -1,4 +1,4 @@
-import type { CourseGraph } from '../types/course'
+import type { CourseGraph, LessonFormat } from '../types/course'
 
 /**
  * 本模块只会被开发环境的编辑流程动态加载（见 CoursePage 的 import.meta.env.DEV 分支），
@@ -26,6 +26,6 @@ export function saveGraphToDisk(courseId: string, graph: CourseGraph): Promise<v
   return putJson(`/__sg/graph/${encodeURIComponent(courseId)}`, graph)
 }
 
-export function saveLessonToDisk(courseId: string, lessonSlug: string, markdown: string): Promise<void> {
-  return putJson(`/__sg/lesson/${encodeURIComponent(courseId)}/${encodeURIComponent(lessonSlug)}`, { markdown })
+export function saveLessonToDisk(courseId: string, lessonSlug: string, markdown: string, format: LessonFormat = 'markdown'): Promise<void> {
+  return putJson(`/__sg/lesson/${encodeURIComponent(courseId)}/${encodeURIComponent(lessonSlug)}`, { markdown, format })
 }

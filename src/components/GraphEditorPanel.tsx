@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { NODE_VARIANTS, type CourseGraph, type GraphLink, type GraphNode, type NodeVariant } from '../types/course'
+import { NODE_VARIANTS, type CourseGraph, type GraphLink, type GraphNode, type LessonFormat, type NodeVariant } from '../types/course'
 import { usePreferences, type ResolvedTheme } from '../lib/PreferencesContext'
 import { SearchableSelect, type SearchableOption } from './SearchableSelect'
 
@@ -27,6 +27,8 @@ interface GraphEditorPanelProps {
   graph: CourseGraph
   selectedNode: GraphNode | null
   lessonSlugs: string[]
+  /** 各课件的格式，用于在下拉选项中标注 HTML 条目 */
+  lessonFormats: Record<string, LessonFormat>
   dirtyGraph: boolean
   saving: boolean
   status: string | null
@@ -49,6 +51,7 @@ export function GraphEditorPanel({
   graph,
   selectedNode,
   lessonSlugs,
+  lessonFormats,
   dirtyGraph,
   saving,
   status,
@@ -77,12 +80,12 @@ export function GraphEditorPanel({
   const labelOf = (id: string) => graph.nodes.find((node) => node.id === id)?.label ?? id
   const isFirstNode = selectedNode !== null && graph.nodes[0]?.id === selectedNode.id
 
-  // 课件选项：lessons/ 下已有条目；当前关联值不在列表里时并入，保证可正常回显（节点与连线共用）
+  // 课件选项：lessons/ 下已有条目（HTML 条目标注后缀）；当前关联值不在列表里时并入，保证可正常回显（节点与连线共用）
   const makeLessonOptions = (current?: string): SearchableOption[] => [
     { value: '', label: t.lessonNoneOption },
     ...(current && !lessonSlugs.includes(current) ? [current, ...lessonSlugs] : lessonSlugs).map((slug) => ({
       value: slug,
-      label: slug,
+      label: lessonFormats[slug] === 'html' ? `${slug} · HTML` : slug,
     })),
   ]
   const lessonOptions = makeLessonOptions(selectedNode?.lesson)

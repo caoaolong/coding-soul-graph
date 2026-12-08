@@ -6,8 +6,8 @@
       "short": "JVM",
       "variant": "error",
       "lesson": "jvm",
-      "x": -190,
-      "y": -827
+      "x": -205,
+      "y": -698
     },
     {
       "id": "node",
@@ -15,8 +15,8 @@
       "short": "Compiler",
       "variant": "default",
       "lesson": "node",
-      "x": -64,
-      "y": -655
+      "x": -23,
+      "y": -614
     },
     {
       "id": "node-2",
@@ -24,48 +24,48 @@
       "short": "VM",
       "variant": "default",
       "lesson": "node-2",
-      "x": -280,
-      "y": -955
+      "x": -334,
+      "y": -773
     },
     {
       "id": "node-3",
       "label": "词法分析",
       "variant": "default",
       "lesson": "node-3",
-      "x": 74,
-      "y": -810
+      "x": 141,
+      "y": -715
     },
     {
       "id": "node-4",
       "label": "语法分析",
       "variant": "default",
       "lesson": "node-4",
-      "x": 10,
-      "y": -501
+      "x": 28,
+      "y": -453
     },
     {
       "id": "node-5",
       "label": "语义分析",
       "variant": "default",
       "lesson": "node-5",
-      "x": -203,
-      "y": -665
+      "x": -15,
+      "y": -820
     },
     {
       "id": "node-6",
       "label": "代码生成",
       "variant": "default",
       "lesson": "node-6",
-      "x": -56,
-      "y": -409
+      "x": -30,
+      "y": -368
     },
     {
       "id": "node-7",
       "label": "代码优化",
       "variant": "default",
       "lesson": "node-7",
-      "x": -53,
-      "y": -781
+      "x": -79,
+      "y": -706
     },
     {
       "id": "node-8",
@@ -73,8 +73,8 @@
       "short": "IRT",
       "variant": "default",
       "lesson": "compiler_irt",
-      "x": -9,
-      "y": -171
+      "x": -1,
+      "y": -130
     },
     {
       "id": "node-9",
@@ -82,8 +82,8 @@
       "short": "Token",
       "variant": "default",
       "lesson": "compiler_token",
-      "x": 165,
-      "y": -935
+      "x": 263,
+      "y": -801
     },
     {
       "id": "node-10",
@@ -91,8 +91,8 @@
       "short": "AST",
       "variant": "default",
       "lesson": "compiler_ast",
-      "x": 28,
-      "y": -327
+      "x": 36,
+      "y": -279
     },
     {
       "id": "ir-program",
@@ -100,8 +100,8 @@
       "short": "IrProgram",
       "variant": "default",
       "lesson": "ir-program",
-      "x": 12,
-      "y": 103
+      "x": 6,
+      "y": 140
     },
     {
       "id": "ir-method",
@@ -109,8 +109,8 @@
       "short": "IrMethod",
       "variant": "default",
       "lesson": "ir-method",
-      "x": 32,
-      "y": 379
+      "x": 13,
+      "y": 411
     },
     {
       "id": "ir-param",
@@ -118,8 +118,8 @@
       "short": "IrParam",
       "variant": "default",
       "lesson": "ir-param",
-      "x": -54,
-      "y": 505
+      "x": -74,
+      "y": 530
     },
     {
       "id": "ir-locals",
@@ -127,8 +127,8 @@
       "short": "IrLocals",
       "variant": "default",
       "lesson": "ir-locals",
-      "x": 36,
-      "y": 502
+      "x": 13,
+      "y": 532
     },
     {
       "id": "ir-stmt",
@@ -136,8 +136,8 @@
       "short": "IrStmt",
       "variant": "default",
       "lesson": "ir-stmt",
-      "x": 102,
-      "y": 611
+      "x": 68,
+      "y": 641
     },
     {
       "id": "ir-block",
@@ -145,8 +145,8 @@
       "short": "IrBlock",
       "variant": "default",
       "lesson": "ir-block",
-      "x": 352,
-      "y": 752
+      "x": 207,
+      "y": 685
     },
     {
       "id": "ir-expr",
@@ -154,8 +154,8 @@
       "short": "IrExpr",
       "variant": "default",
       "lesson": "ir-expr",
-      "x": 68,
-      "y": 793
+      "x": 13,
+      "y": 836
     },
     {
       "id": "ir-type",
@@ -163,8 +163,8 @@
       "short": "IrType",
       "variant": "default",
       "lesson": "ir-type",
-      "x": 8,
-      "y": 642
+      "x": -22,
+      "y": 666
     },
     {
       "id": "ir-binop",
@@ -172,8 +172,8 @@
       "short": "IrBinOp",
       "variant": "secondary",
       "lesson": "ir-binop",
-      "x": -51,
-      "y": 930
+      "x": -98,
+      "y": 939
     },
     {
       "id": "ir-cmpop",
@@ -181,8 +181,8 @@
       "short": "IrCmpOp",
       "variant": "secondary",
       "lesson": "ir-cmpop",
-      "x": 57,
-      "y": 981
+      "x": 1,
+      "y": 995
     },
     {
       "id": "ir-logicop",
@@ -190,8 +190,16 @@
       "short": "IrLogicOp",
       "variant": "secondary",
       "lesson": "ir-logicop",
-      "x": 166,
-      "y": 932
+      "x": 108,
+      "y": 956
+    },
+    {
+      "id": "node-11",
+      "label": "语义多趟",
+      "variant": "default",
+      "lesson": "node-11",
+      "x": -14,
+      "y": -974
     }
   ],
   "links": [
@@ -299,6 +307,10 @@
       "source": "ir-expr",
       "target": "ir-logicop",
       "label": "EX_LOGIC"
+    },
+    {
+      "source": "node-5",
+      "target": "node-11"
     }
   ]
 }

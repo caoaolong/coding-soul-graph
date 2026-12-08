@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Markdown } from './Markdown'
+import { LessonBody } from './LessonBody'
+import type { Lesson } from '../types/course'
 import { usePreferences } from '../lib/PreferencesContext'
 
 interface LessonPanelProps {
   open: boolean
   title: string
-  markdown: string | null
+  lesson: Lesson | null
   /** 课件独立页地址，设置后标题栏显示「新标签页打开」按钮 */
   openHref?: string
   /** 无课件内容时的替代提示（如连线课件未关联时用连线专属文案） */
@@ -46,7 +47,7 @@ function clampGeometry(geo: WindowGeometry, parentWidth: number, parentHeight: n
   }
 }
 
-export function LessonPanel({ open, title, markdown, openHref, emptyHint, dockSide = 'right', images, onClose }: LessonPanelProps) {
+export function LessonPanel({ open, title, lesson, openHref, emptyHint, dockSide = 'right', images, onClose }: LessonPanelProps) {
   const { t } = usePreferences()
   const panelRef = useRef<HTMLElement | null>(null)
   const sessionRef = useRef<DragSession | null>(null)
@@ -180,8 +181,8 @@ export function LessonPanel({ open, title, markdown, openHref, emptyHint, dockSi
       </div>
 
       <div className="lesson-panel-content">
-        {markdown ? (
-          <Markdown images={images}>{markdown}</Markdown>
+        {lesson ? (
+          <LessonBody lesson={lesson} images={images} />
         ) : (
           <p className="lesson-empty">{emptyHint ?? t.lessonEmpty}</p>
         )}

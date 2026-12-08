@@ -1,4 +1,4 @@
-import type { Course, CourseGraph, CourseMeta } from '../types/course'
+import type { Course, CourseGraph, CourseMeta, Lesson, LessonFormat } from '../types/course'
 
 const metaModules = import.meta.glob('../../content/courses/*/meta.json', {
   eager: true,
@@ -8,7 +8,7 @@ const graphModules = import.meta.glob('../../content/courses/*/graph.json', {
   eager: true,
 }) as Record<string, { default: CourseGraph }>
 
-const lessonModules = import.meta.glob('../../content/courses/*/lessons/*.md', {
+const lessonModules = import.meta.glob('../../content/courses/*/lessons/*.{md,html}', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -37,15 +37,29 @@ function resolvePublicPath(path: string): string {
   return `${base}${path}`
 }
 
-function buildLessons(courseId: string): Record<string, string> {
-  const lessons: Record<string, string> = {}
+function lessonFormatOf(file: string): LessonFormat | null {
+  if (file.endsWith('.html')) return 'html'
+  if (file.endsWith('.md')) return 'markdown'
+  return null
+}
 
-  for (const [path, markdown] of Object.entries(lessonModules)) {
+function buildLessons(courseId: string): Record<string, Lesson> {
+  const lessons: Record<string, Lesson> = {}
+
+  for (const [path, body] of Object.entries(lessonModules)) {
     const normalized = normalizePath(path)
     if (!normalized.includes(`/courses/${courseId}/lessons/`)) continue
     const file = normalized.split('/').pop() ?? ''
-    const slug = file.replace(/\.md$/, '')
-    if (slug) lessons[slug] = markdown
+    const format = lessonFormatOf(file)
+    if (!format) continue
+    const slug = file.replace(/\.(md|html)$/, '')
+    if (!slug) continue
+    // 同名 .md/.html 并存时以 .html 为准
+    if (lessons[slug]?.format === 'html' && format === 'markdown') continue
+    if (import.meta.env.DEV && lessons[slug] && lessons[slug].format !== format) {
+      console.warn(`[Soul Graph] 课程「${courseId}」的课件「${slug}」同时存在 .md 与 .html，已采用 .html`)
+    }
+    lessons[slug] = { format, body }
   }
 
   return lessons

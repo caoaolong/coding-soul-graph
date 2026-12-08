@@ -24,8 +24,8 @@ npm run dev
 ```text
 meta.json          # id / title / summary / cover
 graph.json         # nodes + links
-lessons/*.md           # 课件，文件名对应节点的 lesson 字段
-lessons/images/*       # 课件插图；Markdown 里写相对路径，如 ![](images/foo.svg)
+lessons/*.md|*.html  # 课件，文件名（不含扩展名）对应节点的 lesson 字段；同名 .md/.html 并存时以 .html 为准
+lessons/images/*     # 课件插图；Markdown 里写相对路径，如 ![](images/foo.svg)
 ```
 
 封面图放到 `public/covers/`，并在 `meta.json` 的 `cover` 中引用，例如 `/covers/my-course.svg`。
@@ -60,7 +60,18 @@ lessons/images/*       # 课件插图；Markdown 里写相对路径，如 ![](im
 }
 ```
 
-节点的 `lesson` 对应 `lessons/<lesson>.md`。保存后重新构建或刷新开发服务器即可。
+节点的 `lesson` 对应 `lessons/<lesson>.md` 或 `lessons/<lesson>.html`。保存后重新构建或刷新开发服务器即可。
+
+### HTML 课件与模板
+
+课件也可以是 `.html`：Markdown 课件走站内渲染，HTML 课件在沙箱 iframe 里渲染，支持内联 `<script type="module">`（可从 CDN 引入三方库），相对插图 `images/...` 会自动映射为打包后地址。
+
+`content/templates/` 下有两个可直接套用的模板，新课件从复制模板开始：
+
+- `lesson-steps.html`：步骤列表型，每步一个折叠面板，面板正文写 Markdown（运行时由 marked 渲染）
+- `lesson-animation.html`：动画型，一块 leafer-ui 画布，注释里标了创作区，直接在指定位置写图形和动画
+
+复制到 `content/courses/<课程id>/lessons/<课件名>.html` 后，在图谱编辑器里把节点的关联课件选为 `<课件名>` 即可。
 
 ## 主题与语言
 
