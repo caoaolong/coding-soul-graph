@@ -1,0 +1,55 @@
+<mxfile host="draw.codingsoul.space">
+  <diagram name="第 1 页" id="MzoTD3bI-UAdZyaYai7B">
+    <mxGraphModel dx="808" dy="444" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PxiddY1GeQskXxyhv8hD-8" edge="1" parent="1" source="PxiddY1GeQskXxyhv8hD-1" style="edgeStyle=orthogonalEdgeStyle;shape=connector;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=light-dark(#000000,#FFFFFF);strokeWidth=2;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;startArrow=classic;startFill=1;endArrow=classic;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="PxiddY1GeQskXxyhv8hD-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PxiddY1GeQskXxyhv8hD-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Times New Roman;fillColor=#ffff88;strokeColor=#36393d;" value="Frontend&lt;div&gt;（硬件仿真）&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="160" x="140" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="PxiddY1GeQskXxyhv8hD-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Times New Roman;fillColor=#ffcc99;strokeColor=#36393d;align=center;spacingLeft=0;fontSize=11;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;" value="" vertex="1">
+          <mxGeometry height="100" width="180" x="400" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="PxiddY1GeQskXxyhv8hD-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fillColor=#cdeb8b;strokeColor=#36393d;" value="网卡型号" vertex="1">
+          <mxGeometry height="30" width="80" x="140" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="PxiddY1GeQskXxyhv8hD-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fillColor=#cdeb8b;strokeColor=#36393d;" value="MAC地址" vertex="1">
+          <mxGeometry height="30" width="70" x="230" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="PxiddY1GeQskXxyhv8hD-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fillColor=#ffcccc;strokeColor=#36393d;" value="Tap" vertex="1">
+          <mxGeometry height="30" width="30" x="400" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="PxiddY1GeQskXxyhv8hD-6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fillColor=#ffcccc;strokeColor=#36393d;" value="Socket" vertex="1">
+          <mxGeometry height="30" width="40" x="440" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="PxiddY1GeQskXxyhv8hD-7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fillColor=#ffcccc;strokeColor=#36393d;" value="Bridge" vertex="1">
+          <mxGeometry height="30" width="40" x="540" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="PxiddY1GeQskXxyhv8hD-9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=none;fillColor=#cce5ff;strokeColor=#36393d;" value="数据包" vertex="1">
+          <mxGeometry height="30" width="60" x="320" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="PxiddY1GeQskXxyhv8hD-12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=9;labelBackgroundColor=none;arcSize=23;fillColor=#ffe6cc;strokeColor=#d79b00;" value="ARP&lt;div&gt;Reply&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="40" x="420" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="PxiddY1GeQskXxyhv8hD-14" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=9;labelBackgroundColor=none;arcSize=24;fillColor=#ffe6cc;strokeColor=#d79b00;" value="DHCP&lt;br&gt;&lt;div&gt;Server&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="40" x="470" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="PxiddY1GeQskXxyhv8hD-15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=9;labelBackgroundColor=none;arcSize=24;fillColor=#ffe6cc;strokeColor=#d79b00;" value="NAT&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;Engine&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="40" x="520" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="PxiddY1GeQskXxyhv8hD-17" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=9;labelBackgroundColor=none;arcSize=30;fillColor=#ffe6cc;strokeColor=#d79b00;" value="DNS Forwarding" vertex="1">
+          <mxGeometry height="20" width="160" x="410" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="PxiddY1GeQskXxyhv8hD-18" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=6;fontColor=default;labelBackgroundColor=none;fillColor=none;dashed=1;verticalAlign=bottom;labelPosition=center;verticalLabelPosition=top;align=center;" value="Gateway" vertex="1">
+          <mxGeometry height="50" width="160" x="410" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="PxiddY1GeQskXxyhv8hD-19" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fillColor=#ffcccc;strokeColor=#36393d;" value="User" vertex="1">
+          <mxGeometry height="30" width="40" x="490" y="290" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -664,6 +664,30 @@
       "lesson": "ata-dma-mode",
       "x": 700,
       "y": -160
+    },
+    {
+      "id": "node-36",
+      "label": "网卡驱动",
+      "variant": "default",
+      "lesson": "node-36",
+      "x": 449,
+      "y": 179
+    },
+    {
+      "id": "node-37",
+      "label": "虚拟网卡",
+      "variant": "default",
+      "lesson": "node-37",
+      "x": 659,
+      "y": 179
+    },
+    {
+      "id": "e1000",
+      "label": "e1000",
+      "variant": "default",
+      "lesson": "e1000",
+      "x": 597,
+      "y": 327
     }
   ],
   "links": [
@@ -1046,6 +1070,18 @@
     {
       "source": "ata-dma-mode",
       "target": "dma"
+    },
+    {
+      "source": "pci_bind",
+      "target": "node-36"
+    },
+    {
+      "source": "node-36",
+      "target": "node-37"
+    },
+    {
+      "source": "node-36",
+      "target": "e1000"
     }
   ]
 }
