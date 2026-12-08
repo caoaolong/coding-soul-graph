@@ -23,7 +23,7 @@
       "label": "虚拟机",
       "short": "VM",
       "variant": "default",
-      "lesson": "node-2",
+      "lesson": "vm",
       "x": -334,
       "y": -773
     },
@@ -200,6 +200,150 @@
       "lesson": "node-11",
       "x": -14,
       "y": -974
+    },
+    {
+      "id": "vm-loader",
+      "label": "类加载器",
+      "short": "ClassLoader",
+      "variant": "default",
+      "lesson": "vm-loader",
+      "x": -530,
+      "y": -980
+    },
+    {
+      "id": "vm-loaded",
+      "label": "已加载类",
+      "short": "LoadedClass",
+      "variant": "default",
+      "lesson": "vm-loaded",
+      "x": -760,
+      "y": -1080
+    },
+    {
+      "id": "vm-classfile",
+      "label": "类文件",
+      "short": "ClassFile",
+      "variant": "default",
+      "lesson": "vm-classfile",
+      "x": -990,
+      "y": -1160
+    },
+    {
+      "id": "vm-cp",
+      "label": "常量池",
+      "short": "CpEntry",
+      "variant": "default",
+      "lesson": "vm-cp",
+      "x": -1220,
+      "y": -1280
+    },
+    {
+      "id": "vm-method",
+      "label": "方法信息",
+      "short": "MethodInfo",
+      "variant": "default",
+      "lesson": "vm-method",
+      "x": -1220,
+      "y": -1160
+    },
+    {
+      "id": "vm-field",
+      "label": "字段信息",
+      "short": "FieldInfo",
+      "variant": "default",
+      "lesson": "vm-field",
+      "x": -1220,
+      "y": -1040
+    },
+    {
+      "id": "vm-clinit",
+      "label": "类初始化",
+      "short": "clinit",
+      "variant": "default",
+      "lesson": "vm-clinit",
+      "x": -990,
+      "y": -1000
+    },
+    {
+      "id": "vm-slot",
+      "label": "槽位",
+      "short": "ClValue",
+      "variant": "default",
+      "lesson": "vm-slot",
+      "x": -1220,
+      "y": -900
+    },
+    {
+      "id": "vm-frame",
+      "label": "栈帧",
+      "short": "Frame",
+      "variant": "default",
+      "lesson": "vm-frame",
+      "x": -530,
+      "y": -800
+    },
+    {
+      "id": "vm-value",
+      "label": "运行时值",
+      "short": "Value",
+      "variant": "default",
+      "lesson": "vm-value",
+      "x": -760,
+      "y": -800
+    },
+    {
+      "id": "vm-heap",
+      "label": "堆",
+      "short": "Heap",
+      "variant": "default",
+      "lesson": "vm-heap",
+      "x": -530,
+      "y": -600
+    },
+    {
+      "id": "vm-string",
+      "label": "字符串",
+      "short": "String",
+      "variant": "secondary",
+      "lesson": "vm-string",
+      "x": -760,
+      "y": -720
+    },
+    {
+      "id": "vm-array",
+      "label": "数组",
+      "short": "Array",
+      "variant": "secondary",
+      "lesson": "vm-array",
+      "x": -760,
+      "y": -600
+    },
+    {
+      "id": "vm-instance",
+      "label": "实例",
+      "short": "Instance",
+      "variant": "secondary",
+      "lesson": "vm-instance",
+      "x": -760,
+      "y": -480
+    },
+    {
+      "id": "vm-exec",
+      "label": "解释循环",
+      "short": "exec",
+      "variant": "default",
+      "lesson": "vm-exec",
+      "x": -530,
+      "y": -380
+    },
+    {
+      "id": "vm-invoke",
+      "label": "方法调用",
+      "short": "invoke",
+      "variant": "default",
+      "lesson": "vm-invoke",
+      "x": -760,
+      "y": -380
     }
   ],
   "links": [
@@ -311,6 +455,77 @@
     {
       "source": "node-5",
       "target": "node-11"
+    },
+    {
+      "source": "node-2",
+      "target": "vm-loader"
+    },
+    {
+      "source": "node-2",
+      "target": "vm-frame"
+    },
+    {
+      "source": "node-2",
+      "target": "vm-heap"
+    },
+    {
+      "source": "node-2",
+      "target": "vm-exec"
+    },
+    {
+      "source": "vm-loader",
+      "target": "vm-loaded"
+    },
+    {
+      "source": "vm-loaded",
+      "target": "vm-classfile"
+    },
+    {
+      "source": "vm-loaded",
+      "target": "vm-clinit"
+    },
+    {
+      "source": "vm-classfile",
+      "target": "vm-cp"
+    },
+    {
+      "source": "vm-classfile",
+      "target": "vm-method"
+    },
+    {
+      "source": "vm-classfile",
+      "target": "vm-field"
+    },
+    {
+      "source": "vm-clinit",
+      "target": "vm-slot",
+      "label": "statics"
+    },
+    {
+      "source": "vm-frame",
+      "target": "vm-value",
+      "label": "locals / stack"
+    },
+    {
+      "source": "vm-heap",
+      "target": "vm-string"
+    },
+    {
+      "source": "vm-heap",
+      "target": "vm-array"
+    },
+    {
+      "source": "vm-heap",
+      "target": "vm-instance"
+    },
+    {
+      "source": "vm-instance",
+      "target": "vm-slot",
+      "label": "slots"
+    },
+    {
+      "source": "vm-exec",
+      "target": "vm-invoke"
     }
   ]
 }

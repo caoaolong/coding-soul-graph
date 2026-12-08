@@ -134,7 +134,7 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, selectedLink, onSe
   const appRef = useRef<Application | null>(null)
   const worldRef = useRef<Container | null>(null)
   const edgeGraphicsRef = useRef<Graphics | null>(null)
-  /** 连线文字标注层：叠在线段之上、节点之下，随 drawEdges 重定位 */
+  /** 连线文字标注层：叠在线段之上、节点之下；本地 scale=1，随 world 与节点同向缩放 */
   const edgeLabelLayerRef = useRef<Container | null>(null)
   const nodeLayerRef = useRef<Container | null>(null)
   const overlayRef = useRef<Graphics | null>(null)
@@ -160,11 +160,10 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, selectedLink, onSe
     const { x, y, zoom } = viewRef.current
     world.position.set(x, y)
     world.scale.set(zoom)
-    // 连线标注抵消 world 缩放：Text 纹理按屏幕像素生成，若随 zoom 被放大就会发糊
+    // 禁止 1/zoom：那会让标注在放大时变小（缩放方向反了）
     const labelLayer = edgeLabelLayerRef.current
     if (labelLayer) {
-      const inv = 1 / (zoom || 1)
-      for (const child of labelLayer.children) child.scale.set(inv)
+      for (const child of labelLayer.children) child.scale.set(1)
     }
   }, [])
 
@@ -274,8 +273,7 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, selectedLink, onSe
 
       const caption = link.label?.trim()
       if (!caption) continue
-      // 标注锚在线段中点；整体 1/zoom 反向缩放保持屏幕清晰，法线偏移放在本地坐标里（约 10px）
-      const zoom = viewRef.current.zoom || 1
+      // 标注锚在线段中点；本地 scale=1，随 world 放大缩小（与节点标签同向）
       const midX = (source.x + target.x) / 2
       const midY = (source.y + target.y) / 2
       const dx = target.x - source.x
@@ -286,12 +284,12 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, selectedLink, onSe
 
       const root = new Container()
       root.position.set(midX, midY)
-      root.scale.set(1 / zoom)
+      root.scale.set(1)
       root.alpha = active || isPickedLink || !currentSelected ? 1 : 0.35
 
       const text = new Text({
         text: caption,
-        resolution: Math.max(1, window.devicePixelRatio || 1),
+        resolution: Math.max(window.devicePixelRatio || 1, 2),
         style: new TextStyle({
           fontFamily: 'Outfit, "Segoe UI", sans-serif',
           fontSize: 12,
@@ -751,6 +749,7 @@ export function KnowledgeGraph({ graph, selectedId, onSelect, selectedLink, onSe
       const screen = { x: event.clientX - rect.left, y: event.clientY - rect.top }
       const { x, y, zoom } = viewRef.current
       const world = { x: (screen.x - x) / zoom, y: (screen.y - y) / zoom }
+      // deltaY < 0（滚轮向上）放大，与地图 / Figma 等一致
       const nextZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom * Math.exp(-event.deltaY * 0.0015)))
       viewRef.current = { zoom: nextZoom, x: screen.x - world.x * nextZoom, y: screen.y - world.y * nextZoom }
       applyView()
