@@ -1,0 +1,96 @@
+<svg viewBox="0 0 720 320" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" style="color-scheme: light dark">
+<title>TSC 寄存器、RDTSC 读取与 monotonic_us 换算</title>
+<desc>TSC 是 64 位只读计数器，由 lfence; rdtsc 读入 EDX:EAX；减去基准后按标定频率拆成商和余数换算为微秒，与基于 jiffies 的毫秒时间源互补。</desc>
+<style><![CDATA[
+:root {
+  color-scheme: light dark;
+  --foreground: light-dark(#14212b, #e8f0ee);
+  --muted-foreground: light-dark(#5a6b75, #93a7ac);
+  --node-bg: light-dark(#e6f2f4, #10333a);
+  --node-border: light-dark(#0f766e, #2dd4bf);
+  --node-text: light-dark(#14212b, #e8f0ee);
+  --node-text-sub: light-dark(#4d5f68, #9fb4b8);
+}
+.box {
+  fill: light-dark(#ffffff, #16232a);
+  stroke: light-dark(#c7d2d8, #3d545c);
+  stroke-width: 1;
+}
+.divider { stroke: light-dark(#c7d2d8, #3d545c); stroke-width: 0.7; }
+.th {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Microsoft YaHei", monospace;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ts {
+  font-family: "Outfit", "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: 12px;
+}
+.tn {
+  font-family: "Outfit", "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: 11px;
+}
+.mono {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Microsoft YaHei", monospace;
+  font-size: 12px;
+}
+.arr {
+  fill: none;
+  stroke: light-dark(#6b7f88, #7d969c);
+  stroke-width: 1.6;
+  marker-end: url(#arrowhead);
+}
+#arrowhead path { stroke: light-dark(#6b7f88, #7d969c); }
+.c-blue {
+  --node-bg: light-dark(#e6f2f4, #10333a);
+  --node-border: light-dark(#0f766e, #2dd4bf);
+}
+.c-amber {
+  --node-bg: light-dark(#fff4dc, #3a2a10);
+  --node-border: light-dark(#b45309, #fbbf24);
+}
+]]></style>
+<defs>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+
+<text class="th" x="20" y="22" dominant-baseline="central" fill="var(--foreground)">TSC：CPU 内部的 64 位计数器</text>
+<text class="tn" x="20" y="40" dominant-baseline="central" fill="var(--muted-foreground)">每个时钟周期 +1，只读，不占端口、不产生中断</text>
+
+<rect class="box" x="30" y="56" width="320" height="70" rx="6"/>
+<line class="divider" x1="190" y1="56" x2="190" y2="126"/>
+<text class="th" x="110" y="80" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">EDX</text>
+<text class="tn" x="110" y="104" text-anchor="middle" dominant-baseline="central" fill="var(--muted-foreground)">[63:32]</text>
+<text class="th" x="270" y="80" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">EAX</text>
+<text class="tn" x="270" y="104" text-anchor="middle" dominant-baseline="central" fill="var(--muted-foreground)">[31:0]</text>
+
+<line class="arr" x1="190" y1="126" x2="190" y2="143"/>
+<g class="c-blue">
+<rect x="30" y="145" width="320" height="42" rx="6" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="1.2"/>
+<text class="mono" x="190" y="166" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">lfence; rdtsc → EDX:EAX</text>
+</g>
+
+<rect class="box" x="380" y="56" width="310" height="131" rx="8"/>
+<text class="th" x="535" y="78" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">monotonic_us()</text>
+<text class="mono" x="535" y="102" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">Δ = rdtsc() − g_tsc_base</text>
+<text class="mono" x="535" y="126" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">q = Δ / hz，r = Δ % hz</text>
+<text class="mono" x="535" y="150" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">q × 1000000 + r × 1000000 / hz</text>
+<text class="tn" x="535" y="174" text-anchor="middle" dominant-baseline="central" fill="var(--muted-foreground)">拆商余，避免 Δ × 1000000 溢出 64 位</text>
+
+<g class="c-amber">
+<rect x="30" y="212" width="320" height="80" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="1.2"/>
+<text class="th" x="190" y="234" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">jiffies / uptime_ms()</text>
+<text class="ts" x="190" y="256" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">tick 累积 · 毫秒级</text>
+<text class="ts" x="190" y="276" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">调度、sleep、ARP / USB 超时</text>
+</g>
+<g class="c-blue">
+<rect x="380" y="212" width="310" height="80" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="1.2"/>
+<text class="th" x="535" y="234" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">TSC / monotonic_us()</text>
+<text class="ts" x="535" y="256" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">指令读取 · 微秒级</text>
+<text class="ts" x="535" y="276" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">网络 RX 时间戳、ping 超时</text>
+</g>
+
+<text class="tn" x="360" y="308" text-anchor="middle" dominant-baseline="central" fill="var(--muted-foreground)">g_tsc_hz == 0 时退回 uptime_ms() × 1000；两种时间源互为补充</text>
+</svg>

@@ -1,0 +1,108 @@
+<svg viewBox="0 0 680 300" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" style="color-scheme: light dark">
+<title>8253/8254 控制字位域与常用工作模式</title>
+<desc>写入 0x43 的 8 位控制字：SC1 SC0 选择通道，RW1 RW0 指定读写字节顺序，M2 M1 M0 选择工作模式，BCD 指定计数制；Mode 3 方波用于产生周期时钟中断。</desc>
+<style><![CDATA[
+:root {
+  color-scheme: light dark;
+  --foreground: light-dark(#14212b, #e8f0ee);
+  --muted-foreground: light-dark(#5a6b75, #93a7ac);
+  --node-bg: light-dark(#e6f2f4, #10333a);
+  --node-border: light-dark(#0f766e, #2dd4bf);
+  --node-text: light-dark(#14212b, #e8f0ee);
+  --node-text-sub: light-dark(#4d5f68, #9fb4b8);
+}
+.box {
+  fill: light-dark(#ffffff, #16232a);
+  stroke: light-dark(#c7d2d8, #3d545c);
+  stroke-width: 1;
+}
+.divider { stroke: light-dark(#c7d2d8, #3d545c); stroke-width: 0.7; }
+.c-blue {
+  --node-bg: light-dark(#e6f2f4, #10333a);
+  --node-border: light-dark(#0f766e, #2dd4bf);
+}
+.c-amber {
+  --node-bg: light-dark(#fff4dc, #3a2a10);
+  --node-border: light-dark(#b45309, #fbbf24);
+}
+.th {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Microsoft YaHei", monospace;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ts {
+  font-family: "Outfit", "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: 12px;
+}
+.tn {
+  font-family: "Outfit", "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: 11px;
+}
+.mono {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Microsoft YaHei", monospace;
+  font-size: 12px;
+}
+]]></style>
+
+<text class="th" x="20" y="22" dominant-baseline="central" fill="var(--foreground)">控制字（写入端口 0x43）</text>
+
+<g class="c-blue">
+<rect x="20" y="44" width="80" height="66" rx="4" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="1.2"/>
+<text class="th" x="60" y="68" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">SC1</text>
+<text class="tn" x="60" y="92" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">bit 7</text>
+</g>
+<g class="c-blue">
+<rect x="100" y="44" width="80" height="66" rx="4" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="1.2"/>
+<text class="th" x="140" y="68" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">SC0</text>
+<text class="tn" x="140" y="92" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">bit 6</text>
+</g>
+<g>
+<rect class="box" x="180" y="44" width="80" height="66" rx="4"/>
+<text class="th" x="220" y="68" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">RW1</text>
+<text class="tn" x="220" y="92" text-anchor="middle" dominant-baseline="central" fill="var(--muted-foreground)">bit 5</text>
+</g>
+<g>
+<rect class="box" x="260" y="44" width="80" height="66" rx="4"/>
+<text class="th" x="300" y="68" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">RW0</text>
+<text class="tn" x="300" y="92" text-anchor="middle" dominant-baseline="central" fill="var(--muted-foreground)">bit 4</text>
+</g>
+<g class="c-amber">
+<rect x="340" y="44" width="80" height="66" rx="4" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="1.2"/>
+<text class="th" x="380" y="68" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">M2</text>
+<text class="tn" x="380" y="92" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">bit 3</text>
+</g>
+<g class="c-amber">
+<rect x="420" y="44" width="80" height="66" rx="4" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="1.2"/>
+<text class="th" x="460" y="68" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">M1</text>
+<text class="tn" x="460" y="92" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">bit 2</text>
+</g>
+<g class="c-amber">
+<rect x="500" y="44" width="80" height="66" rx="4" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="1.2"/>
+<text class="th" x="540" y="68" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">M0</text>
+<text class="tn" x="540" y="92" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">bit 1</text>
+</g>
+<g>
+<rect class="box" x="580" y="44" width="80" height="66" rx="4"/>
+<text class="th" x="620" y="68" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">BCD</text>
+<text class="tn" x="620" y="92" text-anchor="middle" dominant-baseline="central" fill="var(--muted-foreground)">bit 0</text>
+</g>
+
+<line class="divider" x1="20" y1="124" x2="180" y2="124"/>
+<line class="divider" x1="180" y1="124" x2="340" y2="124"/>
+<line class="divider" x1="340" y1="124" x2="580" y2="124"/>
+<line class="divider" x1="580" y1="124" x2="660" y2="124"/>
+<text class="tn" x="100" y="140" text-anchor="middle" dominant-baseline="central" fill="var(--muted-foreground)">选择通道 00/01/10 = Ch0/1/2</text>
+<text class="tn" x="260" y="140" text-anchor="middle" dominant-baseline="central" fill="var(--muted-foreground)">读写顺序 11 = 先低后高</text>
+<text class="tn" x="460" y="140" text-anchor="middle" dominant-baseline="central" fill="var(--muted-foreground)">工作模式 M2 M1 M0</text>
+<text class="tn" x="620" y="140" text-anchor="middle" dominant-baseline="central" fill="var(--muted-foreground)">0=二进制 1=BCD</text>
+
+<text class="th" x="20" y="172" dominant-baseline="central" fill="var(--foreground)">常用模式</text>
+<text class="mono" x="20" y="198" dominant-baseline="central" fill="var(--foreground)">000  Mode 0</text>
+<text class="ts" x="180" y="198" dominant-baseline="central" fill="var(--muted-foreground)">计数到 0 拉高 OUT / 请求中断 —— CSOS 用 Ch2 做单次校准</text>
+<text class="mono" x="20" y="224" dominant-baseline="central" fill="var(--foreground)">010  Mode 2</text>
+<text class="ts" x="180" y="224" dominant-baseline="central" fill="var(--muted-foreground)">分频器，计数到 1 输出一个脉冲并自动重装</text>
+<text class="mono" x="20" y="250" dominant-baseline="central" fill="var(--foreground)">011  Mode 3</text>
+<text class="ts" x="180" y="250" dominant-baseline="central" fill="var(--muted-foreground)">方波发生器，Ch0 周期时钟；divisor = 1193182 / Hz</text>
+
+<text class="mono" x="20" y="282" dominant-baseline="central" fill="var(--node-text)">0x36 = 0011 0110b → Ch0 / 先低后高 / Mode 3 / 二进制计数</text>
+</svg>

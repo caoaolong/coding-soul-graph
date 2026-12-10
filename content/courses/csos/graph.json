@@ -358,6 +358,24 @@
       "y": 575
     },
     {
+      "id": "pit",
+      "label": "硬件计数器",
+      "short": "8253 / PIT",
+      "variant": "default",
+      "lesson": "kernel_pit",
+      "x": -630,
+      "y": 500
+    },
+    {
+      "id": "tsc",
+      "label": "时间戳计数器",
+      "short": "TSC",
+      "variant": "default",
+      "lesson": "kernel_tsc",
+      "x": -700,
+      "y": 700
+    },
+    {
       "id": "node-21",
       "label": "缺页异常",
       "short": "#PF",
@@ -874,6 +892,30 @@
     {
       "source": "node-6",
       "target": "node-20"
+    },
+    {
+      "source": "node-6",
+      "target": "pit"
+    },
+    {
+      "source": "pit",
+      "target": "pic"
+    },
+    {
+      "source": "pit",
+      "target": "node-7"
+    },
+    {
+      "source": "pit",
+      "target": "tsc"
+    },
+    {
+      "source": "tsc",
+      "target": "smp"
+    },
+    {
+      "source": "tsc",
+      "target": "node-7"
     },
     {
       "source": "node-6",
