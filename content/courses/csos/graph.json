@@ -706,6 +706,33 @@
       "lesson": "e1000",
       "x": 597,
       "y": 327
+    },
+    {
+      "id": "virtio",
+      "label": "Virtio 传输框架",
+      "short": "Virtio",
+      "variant": "primary",
+      "lesson": "virtio",
+      "x": 880,
+      "y": 320
+    },
+    {
+      "id": "virtio-gpu",
+      "label": "Virtio-GPU 驱动",
+      "short": "virtio-gpu",
+      "variant": "default",
+      "lesson": "virtio-gpu",
+      "x": 780,
+      "y": 440
+    },
+    {
+      "id": "virtio-blk",
+      "label": "Virtio-Blk 驱动",
+      "short": "virtio-blk",
+      "variant": "default",
+      "lesson": "virtio-blk",
+      "x": 880,
+      "y": 500
     }
   ],
   "links": [
@@ -1124,6 +1151,26 @@
     {
       "source": "node-36",
       "target": "e1000"
+    },
+    {
+      "source": "pcie",
+      "target": "virtio"
+    },
+    {
+      "source": "virtio",
+      "target": "virtio-gpu"
+    },
+    {
+      "source": "virtio",
+      "target": "virtio-blk"
+    },
+    {
+      "source": "gpu",
+      "target": "virtio-gpu"
+    },
+    {
+      "source": "node-9",
+      "target": "virtio-blk"
     }
   ]
 }
