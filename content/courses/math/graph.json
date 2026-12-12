@@ -1,0 +1,39 @@
+{
+  "nodes": [
+    {
+      "id": "math",
+      "label": "Math",
+      "variant": "error",
+      "x": -190,
+      "y": 0
+    },
+    {
+      "id": "euler-formula",
+      "label": "欧拉公式",
+      "short": "Euler",
+      "variant": "default",
+      "lesson": "euler-formula",
+      "x": 30,
+      "y": -105
+    },
+    {
+      "id": "gaussian",
+      "label": "高斯分布",
+      "short": "Gaussian",
+      "variant": "default",
+      "lesson": "gaussian",
+      "x": 30,
+      "y": 105
+    }
+  ],
+  "links": [
+    {
+      "source": "math",
+      "target": "euler-formula"
+    },
+    {
+      "source": "math",
+      "target": "gaussian"
+    }
+  ]
+}

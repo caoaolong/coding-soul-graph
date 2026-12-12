@@ -1,0 +1,80 @@
+<svg viewBox="0 0 760 520" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" style="color-scheme: light dark">
+<title>欧拉公式的复平面几何意义</title>
+<desc>单位圆上角度为 theta 的点即 e^(i theta)，其横坐标为 cos theta、纵坐标为 sin theta；theta 增大对应逆时针旋转，theta = pi 时落在 -1。</desc>
+<style><![CDATA[
+:root {
+  color-scheme: light dark;
+  --foreground: light-dark(#14212b, #e8f0ee);
+  --muted-foreground: light-dark(#5a6b75, #93a7ac);
+  --node-bg: light-dark(#e6f2f4, #10333a);
+  --node-border: light-dark(#0f766e, #2dd4bf);
+  --node-text: light-dark(#14212b, #e8f0ee);
+  --node-text-sub: light-dark(#4d5f68, #9fb4b8);
+  --axis: light-dark(#7d8f98, #7d969c);
+  --grid: light-dark(#c7d2d8, #3d545c);
+}
+.box { fill: light-dark(#ffffff, #16232a); stroke: light-dark(#c7d2d8, #3d545c); stroke-width: 1; }
+.axis { stroke: var(--axis); stroke-width: 1.4; fill: none; marker-end: url(#arrowhead); }
+.grid { stroke: var(--grid); stroke-width: 0.9; stroke-dasharray: 4 4; fill: none; }
+.circle { fill: none; stroke: light-dark(#0f766e, #2dd4bf); stroke-width: 1.6; }
+.vec { stroke: light-dark(#b45309, #fbbf24); stroke-width: 2; fill: none; }
+.arc { fill: none; stroke: light-dark(#b45309, #fbbf24); stroke-width: 1.4; }
+.dot { fill: light-dark(#b45309, #fbbf24); }
+.th { font-family: ui-monospace, "SFMono-Regular", Consolas, "Microsoft YaHei", monospace; font-size: 14px; font-weight: 600; }
+.ts { font-family: "Outfit", "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 12px; }
+.tn { font-family: "Outfit", "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 11px; }
+.mt { font-family: "Cambria Math", Cambria, Georgia, "Times New Roman", serif; font-size: 15px; font-style: italic; }
+#arrowhead path { stroke: light-dark(#6b7f88, #7d969c); }
+]]></style>
+<defs>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+
+<!-- 坐标轴 -->
+<line class="axis" x1="46" y1="300" x2="470" y2="300"/>
+<line class="axis" x1="230" y1="470" x2="230" y2="60"/>
+<text class="ts" x="478" y="304" fill="var(--muted-foreground)">Re</text>
+<text class="ts" x="238" y="52" fill="var(--muted-foreground)">Im</text>
+
+<!-- 单位圆 -->
+<circle class="circle" cx="230" cy="300" r="150"/>
+
+<!-- 投影虚线 -->
+<line class="grid" x1="305" y1="170" x2="305" y2="300"/>
+<line class="grid" x1="305" y1="170" x2="230" y2="170"/>
+<text class="mt" x="267" y="320" text-anchor="middle" fill="var(--foreground)">cos θ</text>
+<text class="mt" x="222" y="238" text-anchor="end" fill="var(--foreground)">sin θ</text>
+
+<!-- 角度弧与向量 -->
+<path class="arc" d="M285 300 A55 55 0 0 0 257.5 252.4"/>
+<text class="mt" x="292" y="272" fill="var(--muted-foreground)">θ</text>
+<line class="vec" x1="230" y1="300" x2="305" y2="170"/>
+<circle class="dot" cx="305" cy="170" r="5"/>
+<text class="mt" x="316" y="162" fill="var(--foreground)">e^(iθ)</text>
+
+<!-- 关键点标注 -->
+<circle class="dot" cx="80" cy="300" r="4"/>
+<text class="mt" x="80" y="322" text-anchor="middle" fill="var(--foreground)">−1</text>
+<circle class="dot" cx="380" cy="300" r="4"/>
+<text class="mt" x="380" y="322" text-anchor="middle" fill="var(--foreground)">1</text>
+
+<!-- 右侧说明 -->
+<g>
+<rect class="box" x="500" y="90" width="235" height="150" rx="10"/>
+<text class="th" x="616" y="114" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">单位圆上的旋转</text>
+<text class="tn" x="516" y="140" fill="var(--muted-foreground)">|z| = 1 → z = e^(iθ)</text>
+<text class="tn" x="516" y="162" fill="var(--muted-foreground)">θ 增大 → 逆时针转</text>
+<text class="tn" x="516" y="184" fill="var(--muted-foreground)">乘 e^(iθ) 即旋转 θ</text>
+<text class="tn" x="516" y="212" fill="var(--muted-foreground)">模长不为 1 时：z = r·e^(iθ)</text>
+</g>
+
+<g>
+<rect class="box" x="500" y="262" width="235" height="126" rx="10"/>
+<text class="th" x="616" y="286" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">两个特殊角</text>
+<text class="tn" x="516" y="312" fill="var(--muted-foreground)">θ = π → 落在 −1</text>
+<text class="tn" x="516" y="334" fill="var(--muted-foreground)">即 e^(iπ) + 1 = 0</text>
+<text class="tn" x="516" y="362" fill="var(--muted-foreground)">θ = 2π → 回到 1</text>
+</g>
+</svg>

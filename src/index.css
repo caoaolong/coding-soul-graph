@@ -1222,6 +1222,24 @@ html {
   border-radius: 12px;
 }
 
+/* LaTeX 公式（KaTeX 输出）：颜色继承正文，深浅主题自动适配；
+   独立公式块允许横向滚动，避免长公式撑破课件栏宽度。 */
+.lesson-panel-content .katex {
+  font-size: 1.06em;
+  color: inherit;
+}
+
+.lesson-panel-content .katex-display {
+  margin: 1.1rem 0;
+  padding: 0.3rem 0.1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.lesson-panel-content .katex-error {
+  color: var(--danger-ink, #b91c1c);
+}
+
 .lesson-panel-content pre {
   overflow: auto;
   padding: 0.95rem 1rem;
