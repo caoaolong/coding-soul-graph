@@ -18,11 +18,20 @@
     },
     {
       "id": "gaussian",
-      "label": "高斯分布",
-      "short": "Gaussian",
+      "label": "正态分布",
+      "short": "Normal distribution",
       "variant": "default",
       "lesson": "gaussian",
       "x": 30,
+      "y": 105
+    },
+    {
+      "id": "gaussian-function",
+      "label": "高斯函数",
+      "short": "Gaussian",
+      "variant": "default",
+      "lesson": "gaussian-function",
+      "x": 240,
       "y": 105
     }
   ],
@@ -34,6 +43,10 @@
     {
       "source": "math",
       "target": "gaussian"
+    },
+    {
+      "source": "gaussian",
+      "target": "gaussian-function"
     }
   ]
 }

@@ -1,0 +1,71 @@
+<svg viewBox="0 0 760 440" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" style="color-scheme: light dark">
+<title>高斯函数</title>
+<desc>高斯函数 f(x) = a exp(-(x-b)^2/(2c^2)) 的钟形曲线，标注峰位 b、峰高 a、拐点 b±c；虚线为 c 更大、a 更小的一组参数，说明 c 控制宽度、a 控制高度、b 控制左右位置。</desc>
+<style><![CDATA[
+:root {
+  color-scheme: light dark;
+  --foreground: light-dark(#14212b, #e8f0ee);
+  --muted-foreground: light-dark(#5a6b75, #93a7ac);
+  --axis: light-dark(#7d8f98, #7d969c);
+  --grid: light-dark(#8a9aa2, #6a838a);
+  --curve: light-dark(#b45309, #fbbf24);
+}
+.box { fill: light-dark(#ffffff, #16232a); stroke: light-dark(#c7d2d8, #3d545c); stroke-width: 1; }
+.axis { stroke: var(--axis); stroke-width: 1.4; fill: none; marker-end: url(#arrowhead); }
+.tick { stroke: var(--axis); stroke-width: 1.2; }
+.dash { stroke: var(--grid); stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+.alt { fill: none; stroke: var(--grid); stroke-width: 1.6; stroke-dasharray: 6 5; stroke-linejoin: round; }
+.curve { fill: none; stroke: var(--curve); stroke-width: 2.2; stroke-linejoin: round; }
+.dot { fill: var(--curve); }
+.dot-alt { fill: var(--grid); }
+.ts { font-family: "Outfit", "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 12px; }
+.tn { font-family: "Outfit", "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 10.5px; }
+.mt { font-family: "Cambria Math", Cambria, Georgia, "Times New Roman", serif; font-size: 13px; font-style: italic; }
+#arrowhead path { stroke: light-dark(#6b7f88, #7d969c); }
+]]></style>
+<defs>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+
+<!-- 坐标轴 -->
+<line class="axis" x1="52" y1="380" x2="712" y2="380"/>
+<line class="axis" x1="380" y1="380" x2="380" y2="92"/>
+<text class="ts" x="718" y="384" fill="var(--muted-foreground)">x</text>
+<text class="ts" x="390" y="96" fill="var(--muted-foreground)">f(x)</text>
+
+<!-- 另一组参数：c 更大、a 更小 -->
+<path class="alt" d="M50 378 L57 377 L65 376 L72 376 L80 375 L87 374 L95 373 L102 372 L110 371 L117 369 L125 367 L132 365 L140 363 L147 361 L155 358 L162 356 L170 353 L177 349 L185 346 L192 342 L200 338 L207 333 L215 329 L223 324 L230 319 L238 314 L245 309 L253 303 L260 298 L268 292 L275 287 L283 282 L290 276 L298 271 L305 266 L313 262 L320 257 L328 254 L335 250 L343 247 L350 245 L358 243 L365 241 L373 240 L380 240 L388 240 L395 241 L403 243 L410 245 L418 247 L425 250 L433 254 L440 257 L448 262 L455 266 L463 271 L470 276 L478 282 L485 287 L493 292 L500 298 L508 303 L515 309 L523 314 L530 319 L538 324 L545 329 L553 333 L560 338 L568 342 L575 346 L583 349 L590 353 L598 356 L605 358 L613 361 L620 363 L628 365 L635 367 L643 369 L650 371 L658 372 L665 373 L673 374 L680 375 L688 376 L695 376 L703 377 L710 378"/>
+
+<!-- 主曲线 a = 1, c = 1 -->
+<path class="curve" d="M50 380 L57 380 L65 380 L72 380 L80 380 L87 380 L95 380 L102 380 L110 380 L117 380 L125 379 L132 379 L140 379 L147 378 L155 378 L162 377 L170 376 L177 375 L185 373 L192 371 L200 369 L207 366 L215 362 L223 358 L230 353 L238 347 L245 340 L253 333 L260 324 L268 315 L275 305 L283 294 L290 283 L298 271 L305 259 L313 247 L320 235 L328 223 L335 213 L343 204 L350 195 L358 189 L365 184 L373 181 L380 180 L388 181 L395 184 L403 189 L410 195 L418 204 L425 213 L433 223 L440 235 L448 247 L455 259 L463 271 L470 283 L478 294 L485 305 L493 315 L500 324 L508 333 L515 340 L523 347 L530 353 L538 358 L545 362 L553 366 L560 369 L568 371 L575 373 L583 375 L590 376 L598 377 L605 378 L613 378 L620 379 L628 379 L635 379 L643 380 L650 380 L658 380 L665 380 L673 380 L680 380 L688 380 L695 380 L703 380 L710 380"/>
+
+<!-- 峰值点 (b, a) 与峰高标注 -->
+<line class="dash" x1="380" y1="180" x2="380" y2="380"/>
+<circle class="dot" cx="380" cy="180" r="3.2"/>
+<text class="mt" x="392" y="172" fill="var(--foreground)">峰值 (b, a)</text>
+
+<!-- 拐点 b±c -->
+<circle class="dot" cx="305" cy="259" r="2.8"/>
+<circle class="dot" cx="455" cy="259" r="2.8"/>
+<text class="mt" x="466" y="252" fill="var(--foreground)">拐点 x = b ± c</text>
+
+<!-- x 轴刻度 -->
+<line class="tick" x1="305" y1="376" x2="305" y2="384"/>
+<line class="tick" x1="380" y1="376" x2="380" y2="384"/>
+<line class="tick" x1="455" y1="376" x2="455" y2="384"/>
+<text class="mt" x="305" y="400" text-anchor="middle" fill="var(--muted-foreground)">b−c</text>
+<text class="mt" x="380" y="400" text-anchor="middle" fill="var(--foreground)">b</text>
+<text class="mt" x="455" y="400" text-anchor="middle" fill="var(--muted-foreground)">b+c</text>
+
+<!-- 公式与图例 -->
+<g>
+<rect class="box" x="466" y="50" width="254" height="104" rx="10"/>
+<text class="mt" x="482" y="74" fill="var(--foreground)">f(x) = a·exp[ −(x−b)² / (2c²) ]</text>
+<line x1="482" y1="102" x2="512" y2="102" stroke="var(--curve)" stroke-width="2.2"/>
+<text class="tn" x="520" y="106" fill="var(--muted-foreground)">a = 1，c = 1</text>
+<line class="alt" x1="482" y1="128" x2="512" y2="128"/>
+<text class="tn" x="520" y="132" fill="var(--muted-foreground)">a = 0.7，c = 1.55</text>
+</g>
+</svg>

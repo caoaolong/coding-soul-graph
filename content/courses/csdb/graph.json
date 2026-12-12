@@ -1,4 +1,352 @@
 {
-  "nodes": [],
-  "links": []
+  "nodes": [
+    {
+      "id": "csdb",
+      "label": "CSDB 数据库",
+      "short": "CSDB",
+      "variant": "error",
+      "lesson": "csdb",
+      "x": -7,
+      "y": 32
+    },
+    {
+      "id": "storage",
+      "label": "存储引擎",
+      "short": "Storage",
+      "variant": "primary",
+      "lesson": "storage",
+      "x": -154,
+      "y": -243
+    },
+    {
+      "id": "index",
+      "label": "索引 B+ 树",
+      "short": "B+ Tree",
+      "variant": "primary",
+      "lesson": "index",
+      "x": 148,
+      "y": -148
+    },
+    {
+      "id": "wal",
+      "label": "预写日志",
+      "short": "WAL",
+      "variant": "primary",
+      "lesson": "wal",
+      "x": -206,
+      "y": 110
+    },
+    {
+      "id": "query",
+      "label": "查询处理",
+      "short": "Query",
+      "variant": "primary",
+      "lesson": "query",
+      "x": -62,
+      "y": 272
+    },
+    {
+      "id": "service",
+      "label": "服务与工具",
+      "short": "Service",
+      "variant": "primary",
+      "lesson": "service",
+      "x": 228,
+      "y": 205
+    },
+    {
+      "id": "page",
+      "label": "页与页头",
+      "short": "Page",
+      "variant": "default",
+      "lesson": "page",
+      "x": -305,
+      "y": -332
+    },
+    {
+      "id": "meta",
+      "label": "元数据页",
+      "short": "Meta",
+      "variant": "default",
+      "lesson": "meta",
+      "x": -24,
+      "y": -350
+    },
+    {
+      "id": "pager",
+      "label": "页管理器",
+      "short": "Pager",
+      "variant": "default",
+      "lesson": "pager",
+      "x": -314,
+      "y": -243
+    },
+    {
+      "id": "data-page",
+      "label": "数据页与槽位",
+      "short": "Data Page",
+      "variant": "default",
+      "lesson": "data-page",
+      "x": -65,
+      "y": -153
+    },
+    {
+      "id": "record",
+      "label": "记录格式",
+      "short": "Record",
+      "variant": "default",
+      "lesson": "record",
+      "x": -247,
+      "y": -394
+    },
+    {
+      "id": "free-space",
+      "label": "空闲空间管理",
+      "short": "Free Space",
+      "variant": "secondary",
+      "lesson": "free-space",
+      "x": -162,
+      "y": -413
+    },
+    {
+      "id": "btree-build",
+      "label": "B+ 树构建",
+      "short": "Build",
+      "variant": "default",
+      "lesson": "btree-build",
+      "x": 108,
+      "y": -311
+    },
+    {
+      "id": "btree-lookup",
+      "label": "B+ 树查找",
+      "short": "Lookup",
+      "variant": "default",
+      "lesson": "btree-lookup",
+      "x": 40,
+      "y": -39
+    },
+    {
+      "id": "btree-insert",
+      "label": "插入与分裂",
+      "short": "Insert / Split",
+      "variant": "default",
+      "lesson": "btree-insert",
+      "x": 309,
+      "y": -179
+    },
+    {
+      "id": "btree-delete",
+      "label": "索引删除",
+      "short": "Delete",
+      "variant": "secondary",
+      "lesson": "btree-delete",
+      "x": 267,
+      "y": -269
+    },
+    {
+      "id": "wal-frame",
+      "label": "日志帧",
+      "short": "Frame",
+      "variant": "default",
+      "lesson": "wal-frame",
+      "x": -148,
+      "y": 191
+    },
+    {
+      "id": "wal-recover",
+      "label": "崩溃恢复",
+      "short": "Recover",
+      "variant": "default",
+      "lesson": "wal-recover",
+      "x": -366,
+      "y": 157
+    },
+    {
+      "id": "sql-parse",
+      "label": "SQL 解析",
+      "short": "SQL Parse",
+      "variant": "default",
+      "lesson": "sql-parse",
+      "x": -162,
+      "y": 411
+    },
+    {
+      "id": "stmt",
+      "label": "语句表示",
+      "short": "Stmt",
+      "variant": "secondary",
+      "lesson": "stmt",
+      "x": -62,
+      "y": 442
+    },
+    {
+      "id": "executor",
+      "label": "执行器",
+      "short": "Executor",
+      "variant": "default",
+      "lesson": "executor",
+      "x": -3,
+      "y": 159
+    },
+    {
+      "id": "http",
+      "label": "HTTP 服务",
+      "short": "HTTP",
+      "variant": "default",
+      "lesson": "http",
+      "x": 123,
+      "y": 241
+    },
+    {
+      "id": "client",
+      "label": "终端客户端",
+      "short": "Client",
+      "variant": "secondary",
+      "lesson": "client",
+      "x": 390,
+      "y": 201
+    },
+    {
+      "id": "fm",
+      "label": "格式查看器",
+      "short": "csdb-fm",
+      "variant": "secondary",
+      "lesson": "fm",
+      "x": 299,
+      "y": 356
+    },
+    {
+      "id": "gd",
+      "label": "数据生成",
+      "short": "csdb-gd",
+      "variant": "secondary",
+      "lesson": "gd",
+      "x": 374,
+      "y": 296
+    }
+  ],
+  "links": [
+    {
+      "source": "csdb",
+      "target": "storage"
+    },
+    {
+      "source": "csdb",
+      "target": "index"
+    },
+    {
+      "source": "csdb",
+      "target": "wal"
+    },
+    {
+      "source": "csdb",
+      "target": "query"
+    },
+    {
+      "source": "csdb",
+      "target": "service"
+    },
+    {
+      "source": "storage",
+      "target": "page"
+    },
+    {
+      "source": "storage",
+      "target": "meta"
+    },
+    {
+      "source": "storage",
+      "target": "pager"
+    },
+    {
+      "source": "storage",
+      "target": "data-page"
+    },
+    {
+      "source": "storage",
+      "target": "record"
+    },
+    {
+      "source": "storage",
+      "target": "free-space"
+    },
+    {
+      "source": "index",
+      "target": "btree-build"
+    },
+    {
+      "source": "index",
+      "target": "btree-lookup"
+    },
+    {
+      "source": "index",
+      "target": "btree-insert"
+    },
+    {
+      "source": "index",
+      "target": "btree-delete"
+    },
+    {
+      "source": "wal",
+      "target": "wal-frame"
+    },
+    {
+      "source": "wal",
+      "target": "wal-recover"
+    },
+    {
+      "source": "query",
+      "target": "sql-parse"
+    },
+    {
+      "source": "query",
+      "target": "stmt"
+    },
+    {
+      "source": "query",
+      "target": "executor"
+    },
+    {
+      "source": "service",
+      "target": "http"
+    },
+    {
+      "source": "service",
+      "target": "client"
+    },
+    {
+      "source": "service",
+      "target": "fm"
+    },
+    {
+      "source": "service",
+      "target": "gd"
+    },
+    {
+      "source": "executor",
+      "target": "btree-lookup",
+      "label": "点查走树"
+    },
+    {
+      "source": "executor",
+      "target": "wal-frame",
+      "label": "先写 WAL"
+    },
+    {
+      "source": "btree-lookup",
+      "target": "data-page",
+      "label": "定位 (page, slot)"
+    },
+    {
+      "source": "http",
+      "target": "executor",
+      "label": "POST /sql 执行"
+    },
+    {
+      "source": "btree-build",
+      "target": "meta",
+      "label": "根页写回 meta"
+    }
+  ]
 }
