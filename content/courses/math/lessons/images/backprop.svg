@@ -1,0 +1,82 @@
+<svg viewBox="0 0 960 400" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" style="color-scheme: light dark">
+<title>反向传播的计算图</title>
+<desc>前向：x 乘 w₁ 得 z，经 σ 得 h，再乘 w₂ 得 ŷ，与 y 比较得损失 L = ½(ŷ − y)²；反向：从 L 出发用链式法则逐层相乘，依次得到 ∂L/∂ŷ、∂L/∂w₂、∂L/∂h、∂L/∂w₁、∂L/∂x。</desc>
+<style><![CDATA[
+:root {
+  color-scheme: light dark;
+  --foreground: light-dark(#14212b, #e8f0ee);
+  --muted-foreground: light-dark(#5a6b75, #93a7ac);
+  --axis: light-dark(#7d8f98, #7d969c);
+  --box: light-dark(#ffffff, #16232a);
+  --box-line: light-dark(#c7d2d8, #3d545c);
+  --fit: light-dark(#1d4ed8, #93c5fd);
+  --curve: light-dark(#b45309, #fbbf24);
+}
+.node { fill: var(--box); stroke: var(--box-line); stroke-width: 1.2; }
+.fwd { stroke: var(--fit); stroke-width: 1.8; marker-end: url(#arrowhead); }
+.bwd { stroke: var(--curve); stroke-width: 1.6; stroke-dasharray: 6 4; marker-end: url(#arrowhead); }
+.link { stroke: var(--curve); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.ts { font-family: "Outfit", "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 12px; }
+.tn { font-family: "Outfit", "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 10.5px; }
+.tb { font-family: "Outfit", "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 12.5px; }
+.mt { font-family: "Cambria Math", Cambria, Georgia, "Times New Roman", serif; font-size: 13px; font-style: italic; }
+#arrowhead path { stroke: light-dark(#6b7f88, #7d969c); }
+]]></style>
+<defs>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+
+<text class="tn" x="64" y="78" fill="var(--muted-foreground)">前向</text>
+<text class="tn" x="64" y="222" fill="var(--muted-foreground)">反向</text>
+
+<!-- 前向：实线箭头 -->
+<line class="fwd" x1="168" y1="122" x2="200" y2="122"/>
+<line class="fwd" x1="308" y1="122" x2="340" y2="122"/>
+<line class="fwd" x1="448" y1="122" x2="480" y2="122"/>
+<line class="fwd" x1="588" y1="122" x2="620" y2="122"/>
+<line class="fwd" x1="728" y1="122" x2="760" y2="122"/>
+
+<!-- 计算图节点 -->
+<rect class="node" x="64" y="96" width="104" height="52" rx="10"/>
+<text class="tb" x="116" y="128" text-anchor="middle" fill="var(--foreground)">x</text>
+
+<rect class="node" x="204" y="96" width="104" height="52" rx="10"/>
+<text class="tb" x="256" y="128" text-anchor="middle" fill="var(--foreground)">× w₁</text>
+
+<rect class="node" x="344" y="96" width="104" height="52" rx="10"/>
+<text class="tn" x="396" y="128" text-anchor="middle" fill="var(--foreground)">h = σ(w₁x)</text>
+
+<rect class="node" x="484" y="96" width="104" height="52" rx="10"/>
+<text class="tb" x="536" y="128" text-anchor="middle" fill="var(--foreground)">× w₂</text>
+
+<rect class="node" x="624" y="96" width="104" height="52" rx="10"/>
+<text class="tb" x="676" y="128" text-anchor="middle" fill="var(--foreground)">ŷ</text>
+
+<rect class="node" x="764" y="96" width="104" height="52" rx="10"/>
+<text class="tn" x="816" y="128" text-anchor="middle" fill="var(--foreground)">L = ½(ŷ − y)²</text>
+
+<!-- 反向：虚线箭头 + 各节点梯度 -->
+<line class="link" x1="116" y1="148" x2="116" y2="236"/>
+<line class="link" x1="256" y1="148" x2="256" y2="236"/>
+<line class="link" x1="396" y1="148" x2="396" y2="236"/>
+<line class="link" x1="536" y1="148" x2="536" y2="236"/>
+<line class="link" x1="676" y1="148" x2="676" y2="236"/>
+<line class="link" x1="816" y1="148" x2="816" y2="236"/>
+<line class="bwd" x1="816" y1="236" x2="128" y2="236"/>
+
+<text class="mt" x="116" y="262" text-anchor="middle" fill="var(--muted-foreground)">∂L/∂x</text>
+<text class="mt" x="256" y="262" text-anchor="middle" fill="var(--foreground)">∂L/∂w₁</text>
+<text class="mt" x="396" y="262" text-anchor="middle" fill="var(--foreground)">∂L/∂h</text>
+<text class="mt" x="536" y="262" text-anchor="middle" fill="var(--foreground)">∂L/∂w₂</text>
+<text class="mt" x="676" y="262" text-anchor="middle" fill="var(--muted-foreground)">∂L/∂ŷ</text>
+<text class="mt" x="816" y="262" text-anchor="middle" fill="var(--muted-foreground)">∂L/∂L = 1</text>
+
+<!-- 公式框 -->
+<g>
+<rect class="node" x="64" y="300" width="832" height="76" rx="10"/>
+<text class="mt" x="84" y="326" fill="var(--foreground)">∂L/∂w₂ = (∂L/∂ŷ) · (∂ŷ/∂w₂) = (ŷ − y) · h</text>
+<text class="mt" x="84" y="358" fill="var(--foreground)">∂L/∂w₁ = (∂L/∂ŷ) · (∂ŷ/∂h) · (∂h/∂w₁) = (ŷ − y) · w₂ · σ′(w₁x) · x</text>
+</g>
+</svg>

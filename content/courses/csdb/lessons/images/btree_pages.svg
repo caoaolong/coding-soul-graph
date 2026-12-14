@@ -1,0 +1,101 @@
+<svg viewBox="0 0 780 520" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" style="color-scheme: light dark">
+<title>B+ 树页结构与条目布局</title>
+<desc>根是内部页，条目为「子树最小 key 到子页号」；叶页为 level 0，条目为「行 id 到数据页号与槽位」，叶页之间用 next / prev 双向串成链。内部页与叶页共用 16 字节条目，每页装 254 条。</desc>
+<style><![CDATA[
+text {
+  fill: light-dark(#14212b, #e8f0ee);
+  font-family: "Outfit", "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+.th { font-size: 13.5px; font-weight: 600; }
+.ts { font-size: 12px; }
+.tn {
+  font-size: 11px;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Microsoft YaHei", monospace;
+}
+.sm { font-size: 10.5px; }
+.tm { fill: light-dark(#5a6b75, #93a7ac); }
+.pg { stroke-width: 1.2; }
+.pg-inner { fill: light-dark(#e6f2f4, #10333a); stroke: light-dark(#0f766e, #2dd4bf); }
+.pg-leaf { fill: light-dark(#fff4dc, #3a2a10); stroke: light-dark(#b45309, #fbbf24); }
+.slot { fill: light-dark(#ffffff, #1d2c33); stroke: light-dark(#b9c6cc, #45606a); stroke-width: 0.8; }
+.arr { fill: none; stroke: light-dark(#6b7f88, #7d969c); stroke-width: 1.6; marker-end: url(#arrowhead); }
+.chain { fill: none; stroke: light-dark(#7c8f98, #8fa6ab); stroke-width: 1.2; stroke-dasharray: 4 3; marker-end: url(#arrowhead); }
+.divider { stroke: light-dark(#c7d2d8, #3d545c); stroke-width: 0.7; }
+.seg { stroke: light-dark(#b9c6cc, #45606a); stroke-width: 0.8; fill: light-dark(#ffffff, #1d2c33); }
+.seg-k { fill: light-dark(#e6f2f4, #10333a); }
+.seg-p { fill: light-dark(#fff4dc, #3a2a10); }
+#arrowhead path { fill: light-dark(#6b7f88, #7d969c); }
+]]></style>
+<defs>
+  <marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z"/>
+  </marker>
+</defs>
+
+<!-- 根：内部页 -->
+<text class="th" x="390" y="28" text-anchor="middle">根 · 内部页（level = 2）</text>
+<rect class="pg pg-inner" x="290" y="42" width="200" height="78" rx="8"/>
+<rect class="slot" x="298" y="60" width="58" height="40" rx="4"/>
+<text class="tn" x="327" y="77" text-anchor="middle">1</text>
+<text class="sm tm" x="327" y="92" text-anchor="middle">→ 页 5</text>
+<rect class="slot" x="362" y="60" width="58" height="40" rx="4"/>
+<text class="tn" x="391" y="77" text-anchor="middle">100</text>
+<text class="sm tm" x="391" y="92" text-anchor="middle">→ 页 7</text>
+<rect class="slot" x="426" y="60" width="58" height="40" rx="4"/>
+<text class="tn" x="455" y="77" text-anchor="middle">300</text>
+<text class="sm tm" x="455" y="92" text-anchor="middle">→ 页 9</text>
+
+<!-- 下探箭头 -->
+<path class="arr" d="M 332 120 L 172 192"/>
+<path class="arr" d="M 390 120 L 390 192"/>
+<path class="arr" d="M 448 120 L 608 192"/>
+
+<!-- 三个叶页 -->
+<rect class="pg pg-leaf" x="76" y="196" width="176" height="130" rx="8"/>
+<text class="ts" x="88" y="219">叶页 #5</text>
+<text class="sm tm" x="240" y="219" text-anchor="end">level 0</text>
+<text class="tn" x="88" y="250">1 → (2, 0)</text>
+<text class="tn" x="88" y="272">2 → (2, 1)</text>
+<text class="tn" x="88" y="294">3 → (2, 2)</text>
+<text class="sm tm" x="88" y="315">n_slots = 3</text>
+
+<rect class="pg pg-leaf" x="302" y="196" width="176" height="130" rx="8"/>
+<text class="ts" x="314" y="219">叶页 #7</text>
+<text class="sm tm" x="466" y="219" text-anchor="end">level 0</text>
+<text class="tn" x="314" y="250">100 → (5, 0)</text>
+<text class="tn" x="314" y="272">140 → (5, 1)</text>
+<text class="tn" x="314" y="294">199 → (6, 0)</text>
+<text class="sm tm" x="314" y="315">n_slots = 3</text>
+
+<rect class="pg pg-leaf" x="528" y="196" width="176" height="130" rx="8"/>
+<text class="ts" x="540" y="219">叶页 #9</text>
+<text class="sm tm" x="692" y="219" text-anchor="end">level 0</text>
+<text class="tn" x="540" y="250">300 → (9, 0)</text>
+<text class="tn" x="540" y="272">420 → (9, 1)</text>
+<text class="tn" x="540" y="294">500 → (9, 2)</text>
+<text class="sm tm" x="540" y="315">n_slots = 3</text>
+
+<!-- 叶链 next -->
+<path class="chain" d="M 258 250 L 296 250"/>
+<text class="sm tm" x="277" y="243" text-anchor="middle">next</text>
+<path class="chain" d="M 484 250 L 522 250"/>
+<text class="sm tm" x="503" y="243" text-anchor="middle">next</text>
+<text class="sm tm" x="390" y="350" text-anchor="middle">叶页 next / prev 双向串成链：范围扫描顺着叶链走，不回根</text>
+
+<line class="divider" x1="76" y1="368" x2="704" y2="368"/>
+
+<!-- 条目布局 -->
+<text class="th" x="76" y="392">条目定长 16 B（内部页与叶页共用同一布局）</text>
+<rect class="seg seg-k" x="76" y="404" width="250" height="30" rx="3"/>
+<text class="tn tm" x="201" y="424" text-anchor="middle">key · 8B</text>
+<rect class="seg seg-p" x="326" y="404" width="125" height="30" rx="3"/>
+<text class="tn tm" x="388" y="424" text-anchor="middle">page · 4B</text>
+<rect class="seg" x="451" y="404" width="63" height="30" rx="3"/>
+<text class="tn tm" x="482" y="424" text-anchor="middle">slot · 2B</text>
+<rect class="seg" x="514" y="404" width="62" height="30" rx="3"/>
+<text class="tn tm" x="545" y="424" text-anchor="middle">pad · 2B</text>
+
+<text class="tn tm" x="76" y="458">叶页：key = 行 id　｜　page = 数据页号　｜　slot = 页内槽位</text>
+<text class="tn tm" x="76" y="480">内部页：key = 子树最小 key　｜　page = 子页号　｜　slot 恒为 0</text>
+<text class="tn tm" x="76" y="502">页体 4064 B ÷ 16 B = 254 条/页　｜　100 万行 → 3938 叶页 + 16 内页 + 1 根，树高 3</text>
+</svg>

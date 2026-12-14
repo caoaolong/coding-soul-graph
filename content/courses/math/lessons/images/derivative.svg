@@ -1,0 +1,73 @@
+<svg viewBox="0 0 900 460" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" style="color-scheme: light dark">
+<title>导数的几何意义</title>
+<desc>曲线 y = f(x) 上 P(x₀, f(x₀)) 点，割线经过 Q(x₀+Δx, f(x₀+Δx))，其斜率 Δy/Δx；Δx 趋于 0 时 Q 逼近 P，割线趋于切线，切线斜率即导数 f′(x₀)。</desc>
+<style><![CDATA[
+:root {
+  color-scheme: light dark;
+  --foreground: light-dark(#14212b, #e8f0ee);
+  --muted-foreground: light-dark(#5a6b75, #93a7ac);
+  --axis: light-dark(#7d8f98, #7d969c);
+  --grid: light-dark(#93a4ac, #7a939a);
+  --curve: light-dark(#14212b, #e8f0ee);
+  --tan: light-dark(#b45309, #fbbf24);
+  --sec: light-dark(#1d4ed8, #93c5fd);
+}
+.box { fill: light-dark(#ffffff, #16232a); stroke: light-dark(#c7d2d8, #3d545c); stroke-width: 1; }
+.axis { stroke: var(--axis); stroke-width: 1.4; fill: none; marker-end: url(#arrowhead); }
+.tick { stroke: var(--axis); stroke-width: 1.2; }
+.guide { stroke: var(--grid); stroke-width: 1; stroke-dasharray: 3 3; }
+.curve { fill: none; stroke: var(--curve); stroke-width: 2; stroke-linecap: round; }
+.tan { fill: none; stroke: var(--tan); stroke-width: 2.2; stroke-linecap: round; }
+.sec { fill: none; stroke: var(--sec); stroke-width: 1.8; stroke-dasharray: 6 5; }
+.dot { fill: var(--tan); }
+.ts { font-family: "Outfit", "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 12px; }
+.tn { font-family: "Outfit", "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 10.5px; }
+.mt { font-family: "Cambria Math", Cambria, Georgia, "Times New Roman", serif; font-size: 13px; font-style: italic; }
+#arrowhead path { stroke: light-dark(#6b7f88, #7d969c); }
+]]></style>
+<defs>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+
+<!-- 坐标轴 -->
+<line class="axis" x1="70" y1="390" x2="800" y2="390"/>
+<line class="axis" x1="90" y1="390" x2="90" y2="92"/>
+<text class="ts" x="806" y="394" fill="var(--muted-foreground)">x</text>
+<text class="ts" x="82" y="88" text-anchor="end" fill="var(--muted-foreground)">y</text>
+
+<!-- 辅助虚线：Δx 与 Δy -->
+<line class="guide" x1="510" y1="398" x2="720" y2="398"/>
+<line class="guide" x1="510" y1="392" x2="510" y2="408"/>
+<line class="guide" x1="720" y1="392" x2="720" y2="408"/>
+<text class="mt" x="615" y="426" text-anchor="middle" fill="var(--muted-foreground)">Δx</text>
+<line class="guide" x1="720" y1="98" x2="720" y2="260"/>
+<line class="guide" x1="720" y1="260" x2="512" y2="260"/>
+<text class="mt" x="730" y="185" fill="var(--muted-foreground)">Δy</text>
+
+<!-- 割线与切线 -->
+<line class="sec" x1="440" y1="314" x2="734" y2="88"/>
+<line class="tan" x1="384" y1="338" x2="692" y2="148"/>
+
+<!-- 曲线 -->
+<path class="curve" d="M132 389 L136 388 L139 388 L143 388 L146 388 L150 387 L153 387 L157 387 L160 386 L164 386 L167 386 L171 385 L174 385 L178 384 L181 384 L185 383 L188 383 L192 382 L195 382 L199 381 L202 381 L206 380 L209 380 L213 379 L216 378 L220 378 L223 377 L227 376 L230 376 L234 375 L237 374 L241 373 L244 373 L248 372 L251 371 L254 370 L258 369 L261 368 L265 368 L268 367 L272 366 L275 365 L279 364 L282 363 L286 362 L289 361 L293 360 L296 359 L300 358 L303 357 L307 355 L310 354 L314 353 L317 352 L321 351 L324 350 L328 348 L331 347 L335 346 L338 345 L342 343 L345 342 L349 341 L352 339 L356 338 L359 337 L363 335 L366 334 L370 332 L373 331 L377 329 L380 328 L384 326 L387 325 L391 323 L394 322 L398 320 L401 319 L405 317 L408 315 L412 314 L415 312 L419 310 L422 309 L426 307 L429 305 L433 304 L436 302 L440 300 L443 298 L447 296 L450 295 L454 293 L457 291 L461 289 L464 287 L468 285 L471 283 L475 281 L478 279 L482 277 L485 275 L489 273 L492 271 L496 269 L499 267 L503 265 L506 263 L510 260 L513 258 L517 256 L520 254 L524 252 L527 249 L531 247 L534 245 L538 243 L541 240 L545 238 L548 236 L552 233 L555 231 L559 228 L562 226 L566 224 L569 221 L573 219 L576 216 L580 214 L583 211 L587 209 L590 206 L594 203 L597 201 L601 198 L604 196 L608 193 L611 190 L615 188 L618 185 L622 182 L625 179 L629 177 L632 174 L636 171 L639 168 L643 165 L646 162 L650 160 L653 157 L657 154 L660 151 L664 148 L667 145 L671 142 L674 139 L678 136 L681 133 L685 130 L688 127 L692 124 L695 121 L699 118 L702 114 L706 111 L709 108 L713 105 L716 102 L720 98"/>
+
+<!-- 两个点 -->
+<circle class="dot" cx="510" cy="260" r="3.6"/>
+<circle class="dot" cx="720" cy="98" r="3.6"/>
+<text class="mt" x="500" y="248" text-anchor="end" fill="var(--foreground)">P(x₀, f(x₀))</text>
+<text class="mt" x="708" y="86" text-anchor="end" fill="var(--foreground)">Q(x₀+Δx, f(x₀+Δx))</text>
+
+<!-- 曲线名称 -->
+<text class="mt" x="160" y="374" fill="var(--muted-foreground)">y = f(x)</text>
+
+<!-- 图例 -->
+<g>
+<rect class="box" x="118" y="112" width="252" height="70" rx="9"/>
+<line class="tan" x1="132" y1="134" x2="160" y2="134"/>
+<text class="tn" x="170" y="138" fill="var(--muted-foreground)">切线：斜率 f′(x₀)</text>
+<line class="sec" x1="132" y1="163" x2="160" y2="163"/>
+<text class="tn" x="170" y="167" fill="var(--muted-foreground)">割线：斜率 Δy / Δx</text>
+</g>
+</svg>

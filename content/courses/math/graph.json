@@ -33,6 +33,42 @@
       "lesson": "gaussian-function",
       "x": 240,
       "y": 105
+    },
+    {
+      "id": "least-squares",
+      "label": "最小二乘法",
+      "short": "Least squares",
+      "variant": "default",
+      "lesson": "least-squares",
+      "x": 30,
+      "y": 315
+    },
+    {
+      "id": "derivative",
+      "label": "导数",
+      "short": "Derivative",
+      "variant": "default",
+      "lesson": "derivative",
+      "x": 30,
+      "y": -315
+    },
+    {
+      "id": "partial-derivative",
+      "label": "偏导数",
+      "short": "Partial derivative",
+      "variant": "default",
+      "lesson": "partial-derivative",
+      "x": 240,
+      "y": -315
+    },
+    {
+      "id": "backpropagation",
+      "label": "反向传播",
+      "short": "Backprop",
+      "variant": "default",
+      "lesson": "backpropagation",
+      "x": 450,
+      "y": -315
     }
   ],
   "links": [
@@ -47,6 +83,26 @@
     {
       "source": "gaussian",
       "target": "gaussian-function"
+    },
+    {
+      "source": "math",
+      "target": "least-squares"
+    },
+    {
+      "source": "gaussian",
+      "target": "least-squares"
+    },
+    {
+      "source": "math",
+      "target": "derivative"
+    },
+    {
+      "source": "derivative",
+      "target": "partial-derivative"
+    },
+    {
+      "source": "partial-derivative",
+      "target": "backpropagation"
     }
   ]
 }

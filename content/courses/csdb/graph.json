@@ -20,12 +20,21 @@
     },
     {
       "id": "index",
-      "label": "索引 B+ 树",
-      "short": "B+ Tree",
+      "label": "索引模块",
+      "short": "Index",
       "variant": "primary",
       "lesson": "index",
-      "x": 148,
-      "y": -148
+      "x": 95,
+      "y": -250
+    },
+    {
+      "id": "btree",
+      "label": "B+ 树",
+      "short": "B+ Tree",
+      "variant": "primary",
+      "lesson": "btree",
+      "x": 330,
+      "y": -240
     },
     {
       "id": "wal",
@@ -114,8 +123,8 @@
       "short": "Build",
       "variant": "default",
       "lesson": "btree-build",
-      "x": 108,
-      "y": -311
+      "x": 245,
+      "y": -390
     },
     {
       "id": "btree-lookup",
@@ -123,8 +132,8 @@
       "short": "Lookup",
       "variant": "default",
       "lesson": "btree-lookup",
-      "x": 40,
-      "y": -39
+      "x": 330,
+      "y": -60
     },
     {
       "id": "btree-insert",
@@ -132,8 +141,8 @@
       "short": "Insert / Split",
       "variant": "default",
       "lesson": "btree-insert",
-      "x": 309,
-      "y": -179
+      "x": 505,
+      "y": -310
     },
     {
       "id": "btree-delete",
@@ -141,8 +150,8 @@
       "short": "Delete",
       "variant": "secondary",
       "lesson": "btree-delete",
-      "x": 267,
-      "y": -269
+      "x": 470,
+      "y": -130
     },
     {
       "id": "wal-frame",
@@ -273,18 +282,23 @@
     },
     {
       "source": "index",
+      "target": "btree",
+      "label": "树由 btree_build 重建"
+    },
+    {
+      "source": "btree",
       "target": "btree-build"
     },
     {
-      "source": "index",
+      "source": "btree",
       "target": "btree-lookup"
     },
     {
-      "source": "index",
+      "source": "btree",
       "target": "btree-insert"
     },
     {
-      "source": "index",
+      "source": "btree",
       "target": "btree-delete"
     },
     {
@@ -325,8 +339,8 @@
     },
     {
       "source": "executor",
-      "target": "btree-lookup",
-      "label": "点查走树"
+      "target": "btree",
+      "label": "点查走 B+ 树"
     },
     {
       "source": "executor",

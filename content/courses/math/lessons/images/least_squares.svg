@@ -1,0 +1,101 @@
+<svg viewBox="0 0 1000 460" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" style="color-scheme: light dark">
+<title>最小二乘法</title>
+<desc>左图：11 个数据点、最小二乘拟合直线，以及每个点到直线的竖直残差；右图：固定截距后损失函数 J(w) = Σ(yᵢ − w xᵢ − b)² 是开口向上的抛物线，极小点即最小二乘解。</desc>
+<style><![CDATA[
+:root {
+  color-scheme: light dark;
+  --foreground: light-dark(#14212b, #e8f0ee);
+  --muted-foreground: light-dark(#5a6b75, #93a7ac);
+  --axis: light-dark(#7d8f98, #7d969c);
+  --grid: light-dark(#93a4ac, #7a939a);
+  --curve: light-dark(#b45309, #fbbf24);
+  --fit: light-dark(#1d4ed8, #93c5fd);
+}
+.box { fill: light-dark(#ffffff, #16232a); stroke: light-dark(#c7d2d8, #3d545c); stroke-width: 1; }
+.axis { stroke: var(--axis); stroke-width: 1.4; fill: none; marker-end: url(#arrowhead); }
+.tick { stroke: var(--axis); stroke-width: 1.2; }
+.res { stroke: var(--grid); stroke-width: 1.1; stroke-dasharray: 2 2.5; }
+.alt { fill: none; stroke: var(--grid); stroke-width: 1; stroke-dasharray: 3 3; }
+.fit { fill: none; stroke: var(--fit); stroke-width: 2.2; stroke-linecap: round; }
+.par { fill: none; stroke: var(--curve); stroke-width: 2.2; stroke-linejoin: round; }
+.pt { fill: var(--curve); }
+.dot { fill: var(--curve); }
+.ts { font-family: "Outfit", "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 12px; }
+.tn { font-family: "Outfit", "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 10.5px; }
+.mt { font-family: "Cambria Math", Cambria, Georgia, "Times New Roman", serif; font-size: 13px; font-style: italic; }
+#arrowhead path { stroke: light-dark(#6b7f88, #7d969c); }
+]]></style>
+<defs>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+
+<!-- ============ 左：散点 + 拟合直线 + 残差 ============ -->
+<text class="ts" x="110" y="72" fill="var(--muted-foreground)">散点、拟合直线与残差</text>
+
+<line class="axis" x1="90" y1="390" x2="440" y2="390"/>
+<line class="axis" x1="110" y1="390" x2="110" y2="92"/>
+<text class="ts" x="100" y="88" text-anchor="end" fill="var(--muted-foreground)">y</text>
+<text class="ts" x="446" y="394" fill="var(--muted-foreground)">x</text>
+
+<!-- 残差（竖直虚线） -->
+<line class="res" x1="140" y1="284" x2="140" y2="278"/>
+<line class="res" x1="164" y1="228" x2="164" y2="263"/>
+<line class="res" x1="188" y1="284" x2="188" y2="248"/>
+<line class="res" x1="212" y1="209" x2="212" y2="233"/>
+<line class="res" x1="236" y1="251" x2="236" y2="218"/>
+<line class="res" x1="260" y1="182" x2="260" y2="203"/>
+<line class="res" x1="287" y1="202" x2="287" y2="187"/>
+<line class="res" x1="314" y1="159" x2="314" y2="170"/>
+<line class="res" x1="338" y1="162" x2="338" y2="155"/>
+<line class="res" x1="362" y1="126" x2="362" y2="140"/>
+<line class="res" x1="386" y1="133" x2="386" y2="126"/>
+
+<!-- 拟合直线 -->
+<line class="fit" x1="125" y1="287" x2="398" y2="118"/>
+
+<!-- 数据点 -->
+<circle class="pt" cx="140" cy="284" r="3.4"/>
+<circle class="pt" cx="164" cy="228" r="3.4"/>
+<circle class="pt" cx="188" cy="284" r="3.4"/>
+<circle class="pt" cx="212" cy="209" r="3.4"/>
+<circle class="pt" cx="236" cy="251" r="3.4"/>
+<circle class="pt" cx="260" cy="182" r="3.4"/>
+<circle class="pt" cx="287" cy="202" r="3.4"/>
+<circle class="pt" cx="314" cy="159" r="3.4"/>
+<circle class="pt" cx="338" cy="162" r="3.4"/>
+<circle class="pt" cx="362" cy="126" r="3.4"/>
+<circle class="pt" cx="386" cy="133" r="3.4"/>
+
+<!-- 图例 -->
+<g>
+<rect class="box" x="196" y="316" width="224" height="66" rx="9"/>
+<line class="fit" x1="210" y1="332" x2="238" y2="332"/>
+<text class="tn" x="246" y="336" fill="var(--muted-foreground)">拟合直线</text>
+<text class="tn" x="246" y="353" fill="var(--foreground)">ŷ = 0.561x + 2.85</text>
+<line class="res" x1="224" y1="358" x2="224" y2="374"/>
+<line x1="218" y1="358" x2="230" y2="358" stroke="var(--grid)" stroke-width="1"/>
+<line x1="218" y1="374" x2="230" y2="374" stroke="var(--grid)" stroke-width="1"/>
+<text class="tn" x="246" y="370" fill="var(--muted-foreground)">残差 y − ŷ</text>
+</g>
+
+<!-- ============ 右：损失函数 J(w) ============ -->
+<text class="ts" x="560" y="72" fill="var(--muted-foreground)">损失函数（b 取最优值）</text>
+
+<line class="axis" x1="545" y1="390" x2="968" y2="390"/>
+<line class="axis" x1="560" y1="390" x2="560" y2="104"/>
+<text class="ts" x="548" y="100" text-anchor="end" fill="var(--muted-foreground)">J(w)</text>
+<text class="ts" x="974" y="394" fill="var(--muted-foreground)">w</text>
+
+<text class="tn" x="572" y="150" fill="var(--muted-foreground)">J(w) = Σ (yᵢ − w xᵢ − b)²</text>
+<text class="tn" x="572" y="168" fill="var(--muted-foreground)">唯一极小点即最小二乘解</text>
+
+<!-- J(w) 抛物线 -->
+<path class="par" d="M560 252 L567 263 L574 273 L581 283 L588 292 L595 301 L602 310 L609 318 L616 325 L623 332 L630 339 L637 345 L644 350 L651 355 L658 360 L664 364 L671 368 L678 371 L685 374 L692 376 L699 377 L706 379 L713 379 L720 380 L727 379 L734 379 L741 378 L748 376 L755 374 L762 371 L769 368 L776 364 L783 360 L790 356 L797 351 L804 345 L811 339 L818 333 L825 326 L832 318 L839 310 L846 302 L853 293 L859 284 L866 274 L873 263 L880 253 L887 241 L894 230 L901 217 L908 205 L915 191 L922 178 L929 163 L936 149 L943 134 L950 118"/>
+
+<!-- 极小点 -->
+<line class="tick" x1="720" y1="386" x2="720" y2="394"/>
+<circle class="dot" cx="720" cy="380" r="3.4"/>
+<text class="mt" x="720" y="408" text-anchor="middle" fill="var(--foreground)">ŵ = 0.561</text>
+</svg>

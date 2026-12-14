@@ -1,0 +1,73 @@
+<svg viewBox="0 0 1000 480" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" style="color-scheme: light dark">
+<title>偏导数与梯度</title>
+<desc>以 f(x,y) = x²/4 + y² 的等高线为例：固定 y = y₀ 沿 x 方向变化得到偏导 ∂f/∂x，固定 x = x₀ 沿 y 方向变化得到 ∂f/∂y，二者合成梯度 ∇f，方向垂直于等高线、指向函数增长最快的方向。</desc>
+<style><![CDATA[
+:root {
+  color-scheme: light dark;
+  --foreground: light-dark(#14212b, #e8f0ee);
+  --muted-foreground: light-dark(#5a6b75, #93a7ac);
+  --axis: light-dark(#7d8f98, #7d969c);
+  --grid: light-dark(#93a4ac, #7a939a);
+  --contour: light-dark(#6b7f88, #8aa0a8);
+  --fit: light-dark(#1d4ed8, #93c5fd);
+  --curve: light-dark(#b45309, #fbbf24);
+}
+.box { fill: light-dark(#ffffff, #16232a); stroke: light-dark(#c7d2d8, #3d545c); stroke-width: 1; }
+.axis { stroke: var(--axis); stroke-width: 1.4; fill: none; marker-end: url(#arrowhead); }
+.guide { stroke: var(--grid); stroke-width: 1; stroke-dasharray: 4 4; }
+.contour { fill: none; stroke: var(--contour); stroke-width: 1.2; }
+.px { stroke: var(--fit); stroke-width: 2; marker-end: url(#arrowhead); }
+.py { stroke: var(--fit); stroke-width: 2; marker-end: url(#arrowhead); }
+.grad { stroke: var(--curve); stroke-width: 2.4; marker-end: url(#arrowhead); }
+.dot { fill: var(--curve); }
+.ts { font-family: "Outfit", "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 12px; }
+.tn { font-family: "Outfit", "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 10.5px; }
+.mt { font-family: "Cambria Math", Cambria, Georgia, "Times New Roman", serif; font-size: 13px; font-style: italic; }
+#arrowhead path { stroke: light-dark(#6b7f88, #7d969c); }
+]]></style>
+<defs>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+
+<!-- 坐标轴 -->
+<line class="axis" x1="130" y1="390" x2="800" y2="390"/>
+<line class="axis" x1="430" y1="390" x2="430" y2="78"/>
+<text class="ts" x="806" y="394" fill="var(--muted-foreground)">x</text>
+<text class="ts" x="438" y="86" fill="var(--muted-foreground)">y</text>
+
+<!-- 等高线：f(x,y) = x^2/4 + y^2 -->
+<ellipse class="contour" cx="430" cy="270" rx="57" ry="32"/>
+<ellipse class="contour" cx="430" cy="270" rx="98" ry="55"/>
+<ellipse class="contour" cx="430" cy="270" rx="139" ry="78"/>
+<ellipse class="contour" cx="430" cy="270" rx="179" ry="101"/>
+<ellipse class="contour" cx="430" cy="270" rx="219" ry="123"/>
+
+<!-- 固定 y 与固定 x 的截线 -->
+<line class="guide" x1="150" y1="216" x2="790" y2="216"/>
+<line class="guide" x1="510" y1="50" x2="510" y2="440"/>
+<text class="mt" x="152" y="238" fill="var(--muted-foreground)">y = y₀</text>
+<text class="mt" x="516" y="62" fill="var(--muted-foreground)">x = x₀</text>
+
+<!-- 偏导方向与梯度 -->
+<line class="px" x1="510" y1="216" x2="554" y2="216"/>
+<line class="py" x1="510" y1="216" x2="510" y2="168"/>
+<line class="grad" x1="510" y1="216" x2="547" y2="128"/>
+<circle class="dot" cx="510" cy="216" r="3.6"/>
+<text class="mt" x="500" y="206" text-anchor="end" fill="var(--foreground)">P(x₀, y₀)</text>
+<text class="mt" x="558" y="124" fill="var(--foreground)">∇f（最速上升）</text>
+
+<!-- 等高线标注 -->
+<text class="tn" x="95" y="190" fill="var(--muted-foreground)">等高线 f(x, y) = c</text>
+<line x1="208" y1="194" x2="236" y2="212" stroke="var(--contour)" stroke-width="1"/>
+
+<!-- 图例 -->
+<g>
+<rect class="box" x="700" y="56" width="280" height="88" rx="9"/>
+<line class="px" x1="716" y1="82" x2="744" y2="82"/>
+<text class="tn" x="754" y="86" fill="var(--muted-foreground)">∂f/∂x = 1（固定 y）</text>
+<line class="py" x1="730" y1="124" x2="730" y2="106"/>
+<text class="tn" x="754" y="118" fill="var(--muted-foreground)">∂f/∂y = 2.4（固定 x）</text>
+</g>
+</svg>
